@@ -1,0 +1,78 @@
+﻿@model YkuratSystem.Models.Requisition
+
+@{
+    ViewBag.Title = "Review Request";
+}
+
+<h2>Review Request #@Model.Id</h2>
+
+<dl class="row">
+    <dt class="col-sm-2">Requester</dt>
+    <dd class="col-sm-10">@Model.RequesterName</dd>
+
+    <dt class="col-sm-2">Purpose</dt>
+    <dd class="col-sm-10">@Model.Purpose</dd>
+
+    <dt class="col-sm-2">Date Needed</dt>
+    <dd class="col-sm-10">@Model.DateNeeded.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-2">Status</dt>
+    <dd class="col-sm-10">@Model.Status</dd>
+</dl>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Requested</th>
+            <th>Already Reserved</th>
+            <th>On Hand</th>
+            <th>Reserved (all requests)</th>
+            <th>Available</th>
+            <th>Stock Check</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var line in Model.RequisitionItems)
+        {
+            var available = line.Item.QuantityOnHand - line.Item.QuantityReserved;
+            var stillNeeded = line.Quantity - line.QuantityReserved;
+            <tr>
+                <td>@line.Item.Name</td>
+                <td>@line.Quantity</td>
+                <td>@line.QuantityReserved</td>
+                <td>@line.Item.QuantityOnHand</td>
+                <td>@line.Item.QuantityReserved</td>
+                <td>@available</td>
+                <td>
+                    @if (stillNeeded <= 0)
+                    {
+                        <span class="badge bg-secondary">Fully reserved</span>
+                    }
+                    else if (available >= stillNeeded)
+                    {
+                        <span class="badge bg-success">Enough</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Short by @(stillNeeded - available)</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.Status == "Approved")
+{
+    using (Html.BeginForm("Process", "Inventory", new { id = Model.Id }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-success">Process Request</button>
+        @Html.ActionLink("Back to Approved Requests", "Index", null, new { @class = "btn btn-secondary" })
+    }
+}
+else
+{
+    <p>@Html.ActionLink("Back to Approved Requests", "Index", null, new { @class = "btn btn-secondary" })</p>
+}

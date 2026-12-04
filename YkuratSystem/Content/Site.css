@@ -1,0 +1,860 @@
+﻿:root {
+    --yk-bg: #f6f7f9;
+    --yk-surface: #ffffff;
+    --yk-obsidian: #0d0d10;
+    --yk-obsidian-soft: #18181d;
+    --yk-crimson: #c8102e;
+    --yk-crimson-hover: #a50d26;
+    --yk-border: #e2e4e9;
+    --yk-text: #111318;
+    --yk-muted: #5c6270;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: pan-x pan-y;
+}
+
+.yk-body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--yk-bg);
+    color: var(--yk-text);
+    font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.yk-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* Shared Icon Alignment */
+.yk-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Shell & Collapsible Sidebar */
+.yk-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.yk-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background-color: var(--yk-obsidian);
+    color: #e4e4e7;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #27272a;
+    transition: margin-left 0.18s ease, transform 0.18s ease;
+    z-index: 50;
+}
+
+.yk-shell.is-collapsed .yk-sidebar {
+    margin-left: -260px;
+}
+
+.yk-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 16px;
+    border-bottom: 2px solid var(--yk-crimson);
+}
+
+.yk-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #ffffff;
+    min-width: 0;
+}
+
+.yk-brand-logo {
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+    object-fit: contain;
+    background: #000000;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 2px;
+}
+
+.yk-brand-text {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    color: #ffffff;
+}
+
+.yk-brand-sub {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 2px;
+}
+
+.yk-sidebar-close {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #a1a1aa;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+    .yk-sidebar-close:hover {
+        background: #27272a;
+        color: #ffffff;
+    }
+
+.yk-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.yk-side-section {
+    margin: 14px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #71717a;
+}
+
+.yk-side-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: #d4d4d8;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .yk-side-link:hover {
+        background: #18181b;
+        color: #ffffff;
+    }
+
+    .yk-side-link .yk-icon {
+        color: #a1a1aa;
+    }
+
+    .yk-side-link.is-active {
+        background: #27272a;
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+        .yk-side-link.is-active .yk-icon {
+            color: #ef4444;
+        }
+
+    .yk-side-link.is-disabled {
+        color: #71717a;
+        cursor: default;
+    }
+
+        .yk-side-link.is-disabled:hover {
+            background: transparent;
+            color: #71717a;
+        }
+
+.yk-side-tag {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.yk-sidebar-footer {
+    border-top: 1px solid #27272a;
+    padding: 14px 16px;
+    font-size: 12px;
+}
+
+.yk-sidebar-owner {
+    font-weight: 600;
+    color: #e4e4e7;
+}
+
+.yk-sidebar-loc {
+    color: #a1a1aa;
+    margin-top: 2px;
+}
+
+.yk-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 45;
+}
+
+/* Main Area & Topbar */
+.yk-main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.yk-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 56px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--yk-border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.yk-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.yk-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid var(--yk-border);
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+}
+
+    .yk-menu-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+.yk-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #64748b;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yk-bc-sep {
+    color: #cbd5e1;
+}
+
+.yk-bc-current {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+/* Main Workspace */
+.yk-main {
+    flex: 1;
+    padding-top: 26px;
+    padding-bottom: 44px;
+}
+
+.yk-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.yk-page-title {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--yk-text);
+}
+
+.yk-page-subtitle {
+    margin: 4px 0 0;
+    color: var(--yk-muted);
+    font-size: 13.5px;
+}
+
+/* Surfaces & Metric Strip */
+.yk-surface {
+    background: var(--yk-surface);
+    border: 1px solid var(--yk-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.yk-surface-pad {
+    padding: 24px;
+}
+
+.yk-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--yk-surface);
+    border: 1px solid var(--yk-border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.yk-kpi-cell {
+    padding: 18px 20px;
+    border-right: 1px solid var(--yk-border);
+    transition: background-color 0.15s ease;
+}
+
+    .yk-kpi-cell:last-child {
+        border-right: none;
+    }
+
+a.yk-kpi-cell, button.yk-kpi-cell {
+    display: block;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border-top: none;
+    border-bottom: none;
+    border-left: none;
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+}
+
+    a.yk-kpi-cell:hover, button.yk-kpi-cell:hover {
+        background: #f9fafb;
+    }
+
+.yk-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--yk-muted);
+}
+
+.yk-kpi-value {
+    margin-top: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--yk-text);
+}
+
+/* Hero (Home/Index) */
+.yk-hero {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 32px;
+    align-items: center;
+    background: linear-gradient(135deg, #0d0d10 0%, #1c1014 60%, #2c0b12 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 40px 44px;
+    border: 1px solid #26262e;
+}
+
+.yk-hero-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fca5a5;
+}
+
+.yk-hero-title {
+    margin: 10px 0 12px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.yk-hero-copy {
+    margin: 0 0 24px;
+    color: #d1d5db;
+    font-size: 14.5px;
+    max-width: 50ch;
+}
+
+.yk-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.yk-hero-logo-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.yk-hero-logo {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: #0d0d10;
+    padding: 16px;
+    border-radius: 16px;
+    border: 2px solid rgba(200, 16, 46, 0.65);
+}
+
+.yk-hero-btn-outline {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+    .yk-hero-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+    }
+
+/* Home Modules Grid */
+.yk-modules-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.yk-module-card {
+    background: var(--yk-surface);
+    border: 1px solid var(--yk-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+    .yk-module-card.is-active {
+        border-color: #cbd5e1;
+    }
+
+.yk-module-title {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--yk-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.yk-module-desc {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--yk-muted);
+    line-height: 1.5;
+}
+
+/* Toolbar & Filter Tabs */
+.yk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.yk-filter-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background: #e9ecf1;
+    border-radius: 8px;
+}
+
+.yk-tab {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #4b5563;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .yk-tab.is-active {
+        background: #ffffff;
+        color: var(--yk-text);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+.yk-search-wrap {
+    position: relative;
+    min-width: 260px;
+}
+
+.yk-search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: #6b7280;
+    pointer-events: none;
+}
+
+.yk-search-input {
+    padding-left: 34px !important;
+}
+
+/* Data Table */
+.yk-table-wrap {
+    overflow-x: auto;
+}
+
+.yk-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .yk-table th {
+        background: #f9fafb;
+        border-bottom: 1px solid var(--yk-border);
+        padding: 11px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--yk-muted);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .yk-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f3f6;
+        vertical-align: middle;
+    }
+
+    .yk-table tbody tr:hover {
+        background: #fafbfc;
+    }
+
+.yk-mono {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+}
+
+.yk-text-right {
+    text-align: right;
+}
+
+/* Semantic Unboxed Status Typography */
+.yk-status {
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.yk-status-submitted {
+    color: #b45309;
+}
+
+.yk-status-approved {
+    color: #15803d;
+}
+
+.yk-status-returned {
+    color: #c2410c;
+}
+
+.yk-status-cancelled {
+    color: #b91c1c;
+}
+
+/* Buttons & Inputs */
+.yk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.yk-btn-sm {
+    padding: 7px 13px;
+    font-size: 12.5px;
+}
+
+.yk-btn-primary {
+    background: var(--yk-crimson);
+    color: #ffffff;
+}
+
+    .yk-btn-primary:hover {
+        background: var(--yk-crimson-hover);
+        color: #ffffff;
+    }
+
+.yk-btn-secondary {
+    background: #ffffff;
+    border-color: #cfd5df;
+    color: var(--yk-text);
+}
+
+    .yk-btn-secondary:hover {
+        background: #f8fafc;
+        color: var(--yk-text);
+    }
+
+.yk-btn-danger {
+    background: #ffffff;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+    .yk-btn-danger:hover {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+.yk-input, .yk-select, .yk-textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--yk-text);
+    font-family: inherit;
+    font-size: 13.5px;
+}
+
+    .yk-input:focus, .yk-select:focus, .yk-textarea:focus {
+        outline: none;
+        border-color: var(--yk-crimson);
+        box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+    }
+
+.yk-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.yk-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.yk-grid-3 {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 16px;
+}
+
+.yk-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.yk-divider {
+    height: 1px;
+    background: var(--yk-border);
+    margin: 22px 0;
+}
+
+.yk-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--yk-crimson);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+    .yk-link:hover {
+        text-decoration: underline;
+    }
+
+.yk-alert {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.yk-alert-danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.yk-alert-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.yk-alert-warning {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+}
+
+.yk-footer {
+    width: 100%;
+    margin-top: auto;
+    background: var(--yk-obsidian);
+    border-top: 2px solid var(--yk-crimson);
+    color: #9ca3af;
+    font-size: 12.5px;
+    padding: 16px 0;
+}
+
+.yk-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+@media (max-width: 991px) {
+    .yk-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        transform: translateX(-100%);
+        margin-left: 0 !important;
+    }
+
+    .yk-shell.is-mobile-open .yk-sidebar {
+        transform: translateX(0);
+    }
+
+    .yk-shell.is-mobile-open .yk-backdrop {
+        display: block;
+    }
+
+    .yk-sidebar-close {
+        display: inline-flex;
+    }
+
+    .yk-topbar {
+        padding: 0 16px;
+    }
+
+    .yk-container {
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .yk-kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .yk-hero {
+        grid-template-columns: 1fr;
+        padding: 28px;
+    }
+
+    .yk-grid-2, .yk-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .yk-grid-4, .yk-modules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .yk-modules-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .yk-bc-hide {
+        display: none;
+    }
+}
+
+@media print {
+    .yk-sidebar, .yk-topbar, .yk-footer, .no-print {
+        display: none !important;
+    }
+
+    .yk-body {
+        background: #ffffff;
+    }
+
+    .yk-surface {
+        border: none;
+    }
+}

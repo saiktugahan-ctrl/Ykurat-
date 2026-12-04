@@ -1,0 +1,64 @@
+﻿@model YkuratSystem.Models.Item
+
+@{
+    ViewBag.Title = "Add Item";
+}
+
+<h2>Add New Item</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Name, new { @class = "control-label col-md-2" })
+        <div class="col-md-6">
+            <input type="text" name="Name" list="itemNames" class="form-control" autocomplete="off" />
+            <datalist id="itemNames">
+                @if (ViewBag.ItemNames != null)
+                {
+                    foreach (var n in (List<string>)ViewBag.ItemNames)
+                    {
+                        <option value="@n"></option>
+                    }
+                }
+            </datalist>
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Type, new { @class = "control-label col-md-2" })
+        <div class="col-md-6">
+            @Html.DropDownListFor(m => m.Type,
+                new SelectList(new[] { "Tool", "Supply", "Oil", "Other" }),
+                "-- Select type --",
+                new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.Type, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.QuantityOnHand, new { @class = "control-label col-md-2" })
+        <div class="col-md-6">
+            @Html.EditorFor(m => m.QuantityOnHand, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(m => m.QuantityOnHand, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.MinimumLevel, new { @class = "control-label col-md-2" })
+        <div class="col-md-6">
+            @Html.EditorFor(m => m.MinimumLevel, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(m => m.MinimumLevel, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-6">
+            <input type="submit" value="Create" class="btn btn-primary" />
+            @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+}

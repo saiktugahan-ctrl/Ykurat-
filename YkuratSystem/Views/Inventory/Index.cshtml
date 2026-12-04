@@ -1,0 +1,58 @@
+﻿@model IEnumerable<YkuratSystem.Models.Requisition>
+
+@{
+    ViewBag.Title = "Approved Requests";
+}
+
+<h2>Approved Requests</h2>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<p>These requests are approved and waiting for the stock check.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">There are no approved requests to process.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Request #</th>
+                <th>Requester</th>
+                <th>Purpose</th>
+                <th>Date Requested</th>
+                <th>Date Needed</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td>@r.RequesterName</td>
+                    <td>@r.Purpose</td>
+                    <td>@r.DateRequested.ToString("yyyy-MM-dd")</td>
+                    <td>@r.DateNeeded.ToString("yyyy-MM-dd")</td>
+                    <td>@r.Status</td>
+                    <td>
+                        @Html.ActionLink("Review", "Details", new { id = r.Id })
+                        @using (Html.BeginForm("Issue", "Inventory", new { id = r.Id }, FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-success">Issue</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

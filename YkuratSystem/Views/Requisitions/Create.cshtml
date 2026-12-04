@@ -1,0 +1,156 @@
+﻿@model YkuratSystem.Models.RequisitionFormVM
+@{
+    ViewBag.Title = "New Requisition";
+    var items = ViewBag.Items as List<YkuratSystem.Models.Item> ?? new List<YkuratSystem.Models.Item>();
+    var lines = (Model != null && Model.Lines != null && Model.Lines.Count > 0)
+        ? Model.Lines
+        : new List<YkuratSystem.Models.RequisitionLineVM> { new YkuratSystem.Models.RequisitionLineVM { Quantity = 1 } };
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">New Requisition Form (RF)</h1>
+        <p class="yk-page-subtitle">
+            Request the tools or supplies you need for shop work. Saved to the Requisition Database for owner review.
+        </p>
+    </div>
+    <a href="@Url.Action("Index")" class="yk-btn yk-btn-secondary">Back to List</a>
+</div>
+
+<div class="yk-surface yk-surface-pad">
+    @using (Html.BeginForm("Create", "Requisitions", FormMethod.Post, new { id = "requisitionForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "yk-alert yk-alert-danger" })
+
+        <div class="yk-grid-2">
+            <div>
+                @Html.LabelFor(m => m.RequesterName, "Your Name (Staff / Mechanic)", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.RequesterName, new { @class = "yk-input", placeholder = "e.g. Carlo Mendoza" })
+                @Html.ValidationMessageFor(m => m.RequesterName, "", new { @class = "text-danger small" })
+            </div>
+
+            <div>
+                @Html.LabelFor(m => m.DateNeeded, "Date Needed", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.DateNeeded, "{0:yyyy-MM-dd}", new { @class = "yk-input yk-mono", type = "date" })
+                @Html.ValidationMessageFor(m => m.DateNeeded, "", new { @class = "text-danger small" })
+            </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+            @Html.LabelFor(m => m.Purpose, "Purpose (why do you need it?)", new { @class = "yk-label" })
+            @Html.TextBoxFor(m => m.Purpose, new { @class = "yk-input", placeholder = "e.g. Bay 2 cylinder head rebuilds and caliper servicing" })
+            @Html.ValidationMessageFor(m => m.Purpose, "", new { @class = "text-danger small" })
+        </div>
+
+        <div class="yk-divider"></div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <div>
+                <h2 style="margin: 0; font-size: 15px; font-weight: 700;">Requested Items (Tools &amp; Supplies)</h2>
+                <div style="font-size: 12px; color: #5c6270;">Select items and enter required quantities.</div>
+            </div>
+            <button type="button" id="btnAddRow" class="yk-btn yk-btn-secondary yk-btn-sm">
+                + Add another item
+            </button>
+        </div>
+
+        <div id="lineError" class="yk-alert yk-alert-danger d-none">
+            Please choose an item in every row, or remove empty rows.
+        </div>
+
+        <div class="yk-surface">
+            <table class="yk-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60%;">Tool / Supply Item</th>
+                        <th style="width: 24%;">Quantity</th>
+                        <th class="yk-text-right" style="width: 16%;">Remove</th>
+                    </tr>
+                </thead>
+                <tbody id="linesBody">
+                    @for (int i = 0; i < lines.Count; i++)
+                    {
+                        <tr class="line-row">
+                            <td>
+                                <select name="Lines[@i].ItemId" class="yk-select line-item">
+                                    <option value="">-- choose an item --</option>
+                                    @foreach (var it in items)
+                                    {
+                                        <option value="@it.Id" @(lines[i].ItemId == it.Id ? "selected" : "")>
+                                            @it.Name (@it.Type · On Hand: @it.QuantityOnHand)
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="Lines[@i].Quantity" value="@lines[i].Quantity" min="1" class="yk-input yk-mono line-qty" />
+                            </td>
+                            <td class="yk-text-right">
+                                <button type="button" class="yk-btn yk-btn-danger yk-btn-sm btn-remove">Remove</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;">
+            <a href="@Url.Action("Index")" class="yk-btn yk-btn-secondary">Cancel</a>
+            <button type="submit" class="yk-btn yk-btn-primary">Submit Request</button>
+        </div>
+
+        <select id="itemTemplate" style="display:none">
+            @foreach (var it in items)
+            {
+                <option value="@it.Id">@it.Name (@it.Type · On Hand: @it.QuantityOnHand)</option>
+            }
+        </select>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var itemOptions = $('#itemTemplate').html();
+
+            function reindex() {
+                $('#linesBody tr').each(function (i) {
+                    $(this).find('.line-item').attr('name', 'Lines[' + i + '].ItemId');
+                    $(this).find('.line-qty').attr('name', 'Lines[' + i + '].Quantity');
+                });
+            }
+
+            $('#btnAddRow').on('click', function () {
+                var row = '<tr class="line-row">' +
+                    '<td><select class="yk-select line-item"><option value="">-- choose an item --</option>' + itemOptions + '</select></td>' +
+                    '<td><input type="number" min="1" value="1" class="yk-input yk-mono line-qty" /></td>' +
+                    '<td class="yk-text-right"><button type="button" class="yk-btn yk-btn-danger yk-btn-sm btn-remove">Remove</button></td>' +
+                    '</tr>';
+                $('#linesBody').append(row);
+                reindex();
+            });
+
+            $('#linesBody').on('click', '.btn-remove', function () {
+                if ($('#linesBody tr').length > 1) {
+                    $(this).closest('tr').remove();
+                    reindex();
+                } else {
+                    $('#lineError').text('A request needs at least one item.').removeClass('d-none');
+                }
+            });
+
+            $('#requisitionForm').on('submit', function (e) {
+                reindex();
+                var ok = true;
+                $('#linesBody tr').each(function () {
+                    if (!$(this).find('.line-item').val()) { ok = false; }
+                });
+                if (!ok) {
+                    e.preventDefault();
+                    $('#lineError').text('Please choose an item in every row, or remove empty rows.').removeClass('d-none');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,52 @@
+﻿@model IEnumerable<YkuratSystem.Models.ReplenishmentForm>
+
+@{
+    ViewBag.Title = "Replenishment Forms";
+}
+
+<h2>Replenishment Forms (RepF)</h2>
+<p>Shortages that Purchasing needs to buy.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">There are no replenishment forms yet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>RepF #</th>
+                <th>Request #</th>
+                <th>Requester</th>
+                <th>Item</th>
+                <th>Shortage</th>
+                <th>Date Created</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td>@r.RequisitionId</td>
+                    <td>@r.Requisition.RequesterName</td>
+                    <td>@r.Item.Name</td>
+                    <td>@r.ShortageQuantity</td>
+                    <td>@r.DateCreated.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @if (r.Status == "Open")
+                        {
+                            <span style="color: #15803d; font-weight: 700;">@r.Status</span>
+                        }
+                        else
+                        {
+                            <span style="color: #dc2626; font-weight: 700;">@r.Status</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

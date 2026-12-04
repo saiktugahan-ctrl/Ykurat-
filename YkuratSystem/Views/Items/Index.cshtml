@@ -1,0 +1,65 @@
+﻿@model IEnumerable<YkuratSystem.Models.Item>
+
+@{
+    ViewBag.Title = "Inventory - Items";
+}
+
+<h2>Inventory: Tools and Supplies</h2>
+<th></th>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<p>@Html.ActionLink("Add New Item", "Create", null, new { @class = "btn btn-primary" })</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>On Hand</th>
+            <th>Reserved</th>
+            <th>Available</th>
+            <th>Minimum Level</th>
+            <th>Stock Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var available = item.QuantityOnHand - item.QuantityReserved;
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Type</td>
+                <td>@item.QuantityOnHand</td>
+                <td>@item.QuantityReserved</td>
+                <td>@available</td>
+                <td>@item.MinimumLevel</td>
+                <td>
+                    @if (available <= item.MinimumLevel)
+                    {
+                        <span style="color: #dc2626; font-weight: 700;">Low Stock</span>
+                    }
+                    else
+                    {
+                        <span style="color: #15803d; font-weight: 700;">Enough Stock</span>
+                    }
+                </td>
+                <td>@Html.ActionLink("Edit", "Edit", new { id = item.Id })</td>
+                <td>
+                    @using (Html.BeginForm("Receive", "Inventory", FormMethod.Post, new { @class = "d-flex" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="itemId" value="@item.Id" />
+                        <input type="number" name="quantity" min="1" value="1" class="form-control form-control-sm" style="width:80px" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary ms-1">Receive</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

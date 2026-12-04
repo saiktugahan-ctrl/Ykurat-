@@ -1,0 +1,119 @@
+﻿@{
+    ViewBag.Title = "Home";
+}
+
+<section class="yk-hero">
+    <div>
+        <div class="yk-hero-kicker">Ykurat Motorparts · Abuno, Pajac, Lapu-Lapu City</div>
+        <h1 class="yk-hero-title">Tools &amp; Supplies Requisition System</h1>
+        <p class="yk-hero-copy">
+            Replace verbal and chat requests with formal digital Requisition Forms (RF).
+            Submit multi-item tool and supply requests, track owner approval, and keep every request traceable.
+        </p>
+        <div class="yk-hero-actions">
+            <a href="@Url.Action("Create", "Requisitions", new { area = "" })" class="yk-btn yk-btn-primary">
+                <svg class="yk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                </svg>
+                <span>New Requisition Form</span>
+            </a>
+            <a href="@Url.Action("Index", "Requisitions", new { area = "" })" class="yk-btn yk-hero-btn-outline">
+                <svg class="yk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 6h13" />
+                    <path d="M8 12h13" />
+                    <path d="M8 18h13" />
+                    <path d="M3 6h.01" />
+                    <path d="M3 12h.01" />
+                    <path d="M3 18h.01" />
+                </svg>
+                <span>View All Requisitions</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="yk-hero-logo-wrap">
+        <img src="@Url.Content("~/Content/logo.jpg")" alt="Ykurat Road Cycle" class="yk-hero-logo" />
+    </div>
+</section>
+
+<section class="yk-modules-grid" aria-label="System Subsystems">
+    <div class="yk-module-card is-active">
+        <div>
+            <h2 class="yk-module-title">
+                <svg class="yk-icon" style="color: #c8102e;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                    <rect x="9" y="3" width="6" height="4" rx="1" />
+                    <path d="M9 12h6" />
+                    <path d="M9 16h4" />
+                </svg>
+                <span>01. Requisition</span>
+            </h2>
+            <p class="yk-module-desc">
+                Create digital Requisition Forms (RF), review owner approvals, and revise or cancel returned requests.
+            </p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <a href="@Url.Action("Index", "Requisitions", new { area = "" })" class="yk-link">Open Requisitions</a>
+            <a href="@Url.Action("Create", "Requisitions", new { area = "" })" class="yk-link" style="color: #334155;">Create RF</a>
+        </div>
+    </div>
+
+    <div class="yk-module-card is-active">
+        <div>
+            <h2 class="yk-module-title">
+                <svg class="yk-icon" style="color: #c8102e;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5" />
+                    <path d="M12 22V12" />
+                </svg>
+                <span>02. Inventory</span>
+            </h2>
+            <p class="yk-module-desc">
+                Checks approved RFs against shop stock on hand, manages tools &amp; supplies, and generates RepF shortages.
+            </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;">
+            <a href="@Url.Action("Index", "Inventory", new { area = "" })" class="yk-link">Approved Requests</a>
+            <a href="@Url.Action("Index", "Items", new { area = "" })" class="yk-link" style="color: #334155;">Items</a>
+            <a href="@Url.Action("Create", "Items", new { area = "" })" class="yk-link" style="color: #334155;">Add Item</a>
+            <a href="@Url.Action("Replenishments", "Inventory", new { area = "" })" class="yk-link" style="color: #334155;">RepF</a>
+        </div>
+    </div>
+
+    <div class="yk-module-card">
+        <div>
+            <h2 class="yk-module-title">
+                <svg class="yk-icon" style="color: #64748b;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="21" r="1" />
+                    <circle cx="19" cy="21" r="1" />
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
+                <span>03. Purchasing</span>
+            </h2>
+            <p class="yk-module-desc">
+                Compares 2–3 supplier quotations for shortages and generates official Purchase Orders (PO).
+            </p>
+        </div>
+        <span style="font-size: 12px; color: #64748b; font-weight: 500;">Awaiting teammate module</span>
+    </div>
+
+    <div class="yk-module-card">
+        <div>
+            <h2 class="yk-module-title">
+                <svg class="yk-icon" style="color: #64748b;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                    <path d="M15 18H9" />
+                    <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                    <circle cx="17" cy="18" r="2" />
+                    <circle cx="7" cy="18" r="2" />
+                </svg>
+                <span>04. Delivery &amp; Issuance</span>
+            </h2>
+            <p class="yk-module-desc">
+                Logs Delivery Receipts (DR), issues tools via IS/AR sign-off, and closes completed requisitions.
+            </p>
+        </div>
+        <span style="font-size: 12px; color: #64748b; font-weight: 500;">Awaiting teammate module</span>
+    </div>
+</section>

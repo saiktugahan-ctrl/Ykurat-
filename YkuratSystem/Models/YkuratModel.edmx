@@ -1,0 +1,325 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="YkuratDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Items">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Type" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="QuantityOnHand" Type="int" Nullable="false" />
+          <Property Name="QuantityReserved" Type="int" Nullable="false" />
+          <Property Name="MinimumLevel" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ReplenishmentForms">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequisitionId" Type="int" Nullable="false" />
+          <Property Name="ItemId" Type="int" Nullable="false" />
+          <Property Name="ShortageQuantity" Type="int" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RequisitionItems">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequisitionId" Type="int" Nullable="false" />
+          <Property Name="ItemId" Type="int" Nullable="false" />
+          <Property Name="Quantity" Type="int" Nullable="false" />
+          <Property Name="QuantityReserved" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Requisitions">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RequesterName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Purpose" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="DateRequested" Type="datetime" Nullable="false" />
+          <Property Name="DateNeeded" Type="date" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="RejectReason" Type="nvarchar" MaxLength="200" />
+        </EntityType>
+        <Association Name="FK_RepF_Items">
+          <End Role="Items" Type="Self.Items" Multiplicity="1" />
+          <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ReplenishmentForms">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RepF_Requisitions">
+          <End Role="Requisitions" Type="Self.Requisitions" Multiplicity="1" />
+          <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisitions">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ReplenishmentForms">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RequisitionItems_Items">
+          <End Role="Items" Type="Self.Items" Multiplicity="1" />
+          <End Role="RequisitionItems" Type="Self.RequisitionItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RequisitionItems">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RequisitionItems_Requisitions">
+          <End Role="Requisitions" Type="Self.Requisitions" Multiplicity="1" />
+          <End Role="RequisitionItems" Type="Self.RequisitionItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisitions">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RequisitionItems">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="YkuratDBModelStoreContainer">
+          <EntitySet Name="Items" EntityType="Self.Items" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ReplenishmentForms" EntityType="Self.ReplenishmentForms" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RequisitionItems" EntityType="Self.RequisitionItems" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Requisitions" EntityType="Self.Requisitions" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_RepF_Items" Association="Self.FK_RepF_Items">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RepF_Requisitions" Association="Self.FK_RepF_Requisitions">
+            <End Role="Requisitions" EntitySet="Requisitions" />
+            <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RequisitionItems_Items" Association="Self.FK_RequisitionItems_Items">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="RequisitionItems" EntitySet="RequisitionItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RequisitionItems_Requisitions" Association="Self.FK_RequisitionItems_Requisitions">
+            <End Role="Requisitions" EntitySet="Requisitions" />
+            <End Role="RequisitionItems" EntitySet="RequisitionItems" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="YkuratDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Item">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Type" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="QuantityOnHand" Type="Int32" Nullable="false" />
+          <Property Name="QuantityReserved" Type="Int32" Nullable="false" />
+          <Property Name="MinimumLevel" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="RequisitionItems" Relationship="Self.FK_RequisitionItems_Items" FromRole="Items" ToRole="RequisitionItems" />
+          <NavigationProperty Name="ReplenishmentForms" Relationship="YkuratDBModel.FK_RepF_Items" FromRole="Item" ToRole="ReplenishmentForm" />
+        </EntityType>
+        <EntityType Name="RequisitionItem">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequisitionId" Type="Int32" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" Nullable="false" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <Property Name="QuantityReserved" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Item" Relationship="Self.FK_RequisitionItems_Items" FromRole="RequisitionItems" ToRole="Items" />
+          <NavigationProperty Name="Requisition" Relationship="Self.FK_RequisitionItems_Requisitions" FromRole="RequisitionItems" ToRole="Requisitions" />
+        </EntityType>
+        <EntityType Name="Requisition">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequesterName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Purpose" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="DateRequested" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="DateNeeded" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Status" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="RejectReason" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="RequisitionItems" Relationship="Self.FK_RequisitionItems_Requisitions" FromRole="Requisitions" ToRole="RequisitionItems" />
+          <NavigationProperty Name="ReplenishmentForms" Relationship="YkuratDBModel.FK_RepF_Requisitions" FromRole="Requisition" ToRole="ReplenishmentForm" />
+        </EntityType>
+        <Association Name="FK_RequisitionItems_Items">
+          <End Role="Items" Type="Self.Item" Multiplicity="1" />
+          <End Role="RequisitionItems" Type="Self.RequisitionItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RequisitionItems">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RequisitionItems_Requisitions">
+          <End Role="Requisitions" Type="Self.Requisition" Multiplicity="1" />
+          <End Role="RequisitionItems" Type="Self.RequisitionItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisitions">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="RequisitionItems">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="YkuratDBEntities1" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Items" EntityType="Self.Item" />
+          <EntitySet Name="RequisitionItems" EntityType="Self.RequisitionItem" />
+          <EntitySet Name="Requisitions" EntityType="Self.Requisition" />
+          <AssociationSet Name="FK_RequisitionItems_Items" Association="Self.FK_RequisitionItems_Items">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="RequisitionItems" EntitySet="RequisitionItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RequisitionItems_Requisitions" Association="Self.FK_RequisitionItems_Requisitions">
+            <End Role="Requisitions" EntitySet="Requisitions" />
+            <End Role="RequisitionItems" EntitySet="RequisitionItems" />
+          </AssociationSet>
+          <EntitySet Name="ReplenishmentForms" EntityType="YkuratDBModel.ReplenishmentForm" />
+          <AssociationSet Name="FK_RepF_Items" Association="YkuratDBModel.FK_RepF_Items">
+            <End Role="Item" EntitySet="Items" />
+            <End Role="ReplenishmentForm" EntitySet="ReplenishmentForms" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RepF_Requisitions" Association="YkuratDBModel.FK_RepF_Requisitions">
+            <End Role="Requisition" EntitySet="Requisitions" />
+            <End Role="ReplenishmentForm" EntitySet="ReplenishmentForms" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="ReplenishmentForm">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RequisitionId" Type="Int32" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" Nullable="false" />
+          <Property Name="ShortageQuantity" Type="Int32" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Item" Relationship="YkuratDBModel.FK_RepF_Items" FromRole="ReplenishmentForm" ToRole="Item" />
+          <NavigationProperty Name="Requisition" Relationship="YkuratDBModel.FK_RepF_Requisitions" FromRole="ReplenishmentForm" ToRole="Requisition" />
+        </EntityType>
+        <Association Name="FK_RepF_Items">
+          <End Type="YkuratDBModel.Item" Role="Item" Multiplicity="1" />
+          <End Type="YkuratDBModel.ReplenishmentForm" Role="ReplenishmentForm" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ReplenishmentForm">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RepF_Requisitions">
+          <End Type="YkuratDBModel.Requisition" Role="Requisition" Multiplicity="1" />
+          <End Type="YkuratDBModel.ReplenishmentForm" Role="ReplenishmentForm" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisition">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="ReplenishmentForm">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="YkuratDBModelStoreContainer" CdmEntityContainer="YkuratDBEntities1">
+          <EntitySetMapping Name="Items">
+            <EntityTypeMapping TypeName="YkuratDBModel.Item">
+              <MappingFragment StoreEntitySet="Items">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="QuantityOnHand" ColumnName="QuantityOnHand" />
+                <ScalarProperty Name="QuantityReserved" ColumnName="QuantityReserved" />
+                <ScalarProperty Name="MinimumLevel" ColumnName="MinimumLevel" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RequisitionItems">
+            <EntityTypeMapping TypeName="YkuratDBModel.RequisitionItem">
+              <MappingFragment StoreEntitySet="RequisitionItems">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RequisitionId" ColumnName="RequisitionId" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="QuantityReserved" ColumnName="QuantityReserved" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Requisitions">
+            <EntityTypeMapping TypeName="YkuratDBModel.Requisition">
+              <MappingFragment StoreEntitySet="Requisitions">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RequesterName" ColumnName="RequesterName" />
+                <ScalarProperty Name="Purpose" ColumnName="Purpose" />
+                <ScalarProperty Name="DateRequested" ColumnName="DateRequested" />
+                <ScalarProperty Name="DateNeeded" ColumnName="DateNeeded" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="RejectReason" ColumnName="RejectReason" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ReplenishmentForms">
+            <EntityTypeMapping TypeName="YkuratDBModel.ReplenishmentForm">
+              <MappingFragment StoreEntitySet="ReplenishmentForms">
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="ShortageQuantity" ColumnName="ShortageQuantity" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="RequisitionId" ColumnName="RequisitionId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

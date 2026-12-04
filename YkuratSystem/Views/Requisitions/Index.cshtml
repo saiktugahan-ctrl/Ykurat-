@@ -1,0 +1,194 @@
+﻿@model IEnumerable<YkuratSystem.Models.Requisition>
+@{
+    ViewBag.Title = "Requisitions";
+    var list = Model != null ? Model.ToList() : new List<YkuratSystem.Models.Requisition>();
+    int totalCount = list.Count;
+    int submittedCount = list.Count(r => r.Status == "Submitted" || r.Status == "Pending");
+    int approvedCount = list.Count(r => r.Status == "Approved");
+    int returnedCount = list.Count(r => r.Status == "Returned");
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Requisition Forms</h1>
+        <p class="yk-page-subtitle">
+            Tools and shop supplies requested by mechanics and staff.
+        </p>
+    </div>
+    <a href="@Url.Action("Create", "Requisitions", new { area = "" })" class="yk-btn yk-btn-primary">
+        <svg class="yk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+        </svg>
+        <span>New Requisition</span>
+    </a>
+</div>
+
+<div class="yk-kpi-strip">
+    <button type="button" class="yk-kpi-cell" data-kpi-status="All">
+        <div class="yk-kpi-label">Total Requisitions</div>
+        <div class="yk-kpi-value">@totalCount</div>
+    </button>
+    <button type="button" class="yk-kpi-cell" data-kpi-status="Submitted">
+        <div class="yk-kpi-label">Pending Owner Approval</div>
+        <div class="yk-kpi-value" style="color: #b45309;">@submittedCount</div>
+    </button>
+    <button type="button" class="yk-kpi-cell" data-kpi-status="Returned">
+        <div class="yk-kpi-label">Returned for Revision</div>
+        <div class="yk-kpi-value" style="color: #c2410c;">@returnedCount</div>
+    </button>
+    <button type="button" class="yk-kpi-cell" data-kpi-status="Approved">
+        <div class="yk-kpi-label">Approved</div>
+        <div class="yk-kpi-value" style="color: #15803d;">@approvedCount</div>
+    </button>
+</div>
+
+<div class="yk-toolbar">
+    <div class="yk-filter-tabs" role="tablist" aria-label="Filter by Status">
+        <button type="button" class="yk-tab is-active" data-status="All">All</button>
+        <button type="button" class="yk-tab" data-status="Submitted">Submitted</button>
+        <button type="button" class="yk-tab" data-status="Approved">Approved</button>
+        <button type="button" class="yk-tab" data-status="Returned">Returned</button>
+        <button type="button" class="yk-tab" data-status="Cancelled">Cancelled</button>
+    </div>
+
+    <div class="yk-search-wrap">
+        <svg class="yk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input type="text" id="rfSearchInput" class="yk-input yk-search-input" style="padding-right: 30px;" placeholder="Search requester, purpose, or item..." />
+        <button type="button" id="clearSearchBtn" aria-label="Clear search" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: #6b7280; cursor: pointer; font-size: 16px; line-height: 1;">&times;</button>
+    </div>
+</div>
+
+<div class="yk-surface">
+    <div class="yk-table-wrap">
+        <table class="yk-table" id="requisitionsTable">
+            <thead>
+                <tr>
+                    <th>RF No.</th>
+                    <th>Requested By &amp; Purpose</th>
+                    <th>Requested Items</th>
+                    <th>Date Requested</th>
+                    <th>Date Needed</th>
+                    <th>Status</th>
+                    <th class="yk-text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!list.Any())
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px 24px; color: #5c6270;">
+                            <div style="font-weight: 600; color: #111318; margin-bottom: 6px;">No requisitions in the database yet</div>
+                            <div style="font-size: 13px; margin-bottom: 14px;">Submit your first Requisition Form to populate this list.</div>
+                            <a href="@Url.Action("Create", "Requisitions", new { area = "" })" class="yk-btn yk-btn-primary yk-btn-sm">
+                                Create First Requisition
+                            </a>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in list)
+                    {
+                        string normalizedStatus = item.Status == "Pending" ? "Submitted" : (item.Status ?? "Submitted");
+                        string statusClass = "yk-status-submitted";
+                        if (normalizedStatus == "Approved") { statusClass = "yk-status-approved"; }
+                        else if (normalizedStatus == "Returned") { statusClass = "yk-status-returned"; }
+                        else if (normalizedStatus == "Cancelled") { statusClass = "yk-status-cancelled"; }
+
+                        var reqItems = item.RequisitionItems ?? new List<YkuratSystem.Models.RequisitionItem>();
+                        var lineSummary = string.Join(", ", reqItems.Select(ri =>
+                            (ri.Item != null ? ri.Item.Name : "Item #" + ri.ItemId) + " (x" + ri.Quantity + ")"
+                        ));
+
+                        <tr data-status="@normalizedStatus" data-search="@((item.RequesterName + " " + item.Purpose + " " + lineSummary).ToLower())">
+                            <td class="yk-mono">RF-@item.Id.ToString("D4")</td>
+                            <td>
+                                <div style="font-weight: 600;">@item.RequesterName</div>
+                                <div style="font-size: 12px; color: #5c6270; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    @item.Purpose
+                                </div>
+                            </td>
+                            <td style="font-size: 13px; max-width: 280px;">
+                                @(string.IsNullOrEmpty(lineSummary) ? "—" : lineSummary)
+                            </td>
+                            <td class="yk-mono">@item.DateRequested.ToString("MMM dd, yyyy")</td>
+                            <td class="yk-mono">@item.DateNeeded.ToString("MMM dd, yyyy")</td>
+                            <td><span class="yk-status @statusClass">@item.Status</span></td>
+                            <td class="yk-text-right" style="white-space: nowrap;">
+                                <a href="@Url.Action("Details", "Requisitions", new { id = item.Id })" class="yk-link">Details</a>
+                                @if (item.Status == "Returned")
+                                {
+                                    <span style="color: #cbd5e1; margin: 0 6px;">|</span>
+                                    <a href="@Url.Action("Revise", "Requisitions", new { id = item.Id })" class="yk-link">Revise</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+    (function () {
+        var activeStatus = 'All';
+        var tabs = document.querySelectorAll('.yk-tab[data-status]');
+        var kpiButtons = document.querySelectorAll('.yk-kpi-cell[data-kpi-status]');
+        var searchInput = document.getElementById('rfSearchInput');
+        var clearBtn = document.getElementById('clearSearchBtn');
+        var rows = document.querySelectorAll('#requisitionsTable tbody tr[data-status]');
+
+        function setStatus(status) {
+            activeStatus = status;
+            tabs.forEach(function (t) {
+                t.classList.toggle('is-active', t.getAttribute('data-status') === status);
+            });
+            applyFilters();
+        }
+
+        function applyFilters() {
+            var q = (searchInput.value || '').trim().toLowerCase();
+            if (clearBtn) {
+                clearBtn.style.display = q.length > 0 ? 'block' : 'none';
+            }
+            rows.forEach(function (row) {
+                var rowStatus = row.getAttribute('data-status');
+                var rowText = row.getAttribute('data-search') || '';
+                var statusMatch = activeStatus === 'All' || rowStatus === activeStatus;
+                var textMatch = !q || rowText.indexOf(q) !== -1;
+                row.style.display = (statusMatch && textMatch) ? '' : 'none';
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                setStatus(tab.getAttribute('data-status'));
+            });
+        });
+
+        kpiButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                setStatus(btn.getAttribute('data-kpi-status'));
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                applyFilters();
+                searchInput.focus();
+            });
+        }
+    })();
+    </script>
+}

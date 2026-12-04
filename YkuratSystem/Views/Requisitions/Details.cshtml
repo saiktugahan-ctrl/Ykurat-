@@ -1,0 +1,125 @@
+﻿@model YkuratSystem.Models.Requisition
+@{
+    ViewBag.Title = "RF-" + Model.Id.ToString("D4");
+    string statusClass = "yk-status-submitted";
+    if (Model.Status == "Approved") { statusClass = "yk-status-approved"; }
+    else if (Model.Status == "Returned") { statusClass = "yk-status-returned"; }
+    else if (Model.Status == "Cancelled") { statusClass = "yk-status-cancelled"; }
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title yk-mono">RF-@Model.Id.ToString("D4") · @Model.RequesterName</h1>
+        <p class="yk-page-subtitle">
+            Requested @Model.DateRequested.ToString("MMM dd, yyyy hh:mm tt") · Needed by @Model.DateNeeded.ToString("MMM dd, yyyy")
+        </p>
+    </div>
+    <div class="no-print" style="display: flex; gap: 10px;">
+        <button type="button" onclick="window.print()" class="yk-btn yk-btn-secondary">Print RF</button>
+        <a href="@Url.Action("Index")" class="yk-btn yk-btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div class="yk-surface yk-surface-pad">
+    <div class="yk-grid-4">
+        <div>
+            <div class="yk-kpi-label">Requester</div>
+            <div style="font-weight: 600; margin-top: 4px;">@Model.RequesterName</div>
+        </div>
+        <div>
+            <div class="yk-kpi-label">Date Requested</div>
+            <div class="yk-mono" style="font-weight: 600; margin-top: 4px;">@Model.DateRequested.ToString("yyyy-MM-dd")</div>
+        </div>
+        <div>
+            <div class="yk-kpi-label">Date Needed</div>
+            <div class="yk-mono" style="font-weight: 600; margin-top: 4px;">@Model.DateNeeded.ToString("yyyy-MM-dd")</div>
+        </div>
+        <div>
+            <div class="yk-kpi-label">Status</div>
+            <div class="yk-status @statusClass" style="margin-top: 4px;">@Model.Status</div>
+        </div>
+    </div>
+
+    <div class="yk-divider"></div>
+
+    <div>
+        <div class="yk-kpi-label">Purpose / Shop Justification</div>
+        <p style="margin: 6px 0 0; font-size: 14px;">@Model.Purpose</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.RejectReason))
+    {
+        <div class="yk-alert yk-alert-warning" style="margin-top: 18px;">
+            <strong>Owner Return Remarks:</strong> @Model.RejectReason
+        </div>
+    }
+
+    <div class="yk-divider"></div>
+
+    <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 700;">Items Requested</h2>
+    <div class="yk-surface">
+        <table class="yk-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th class="yk-text-right">Quantity</th>
+                    <th class="yk-text-right">Reserved</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.RequisitionItems)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@line.Item.Name</td>
+                        <td>@line.Item.Type</td>
+                        <td class="yk-text-right yk-mono">@line.Quantity</td>
+                        <td class="yk-text-right yk-mono">@line.QuantityReserved</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Status == "Submitted")
+    {
+        <div class="no-print yk-divider"></div>
+        <div class="no-print">
+            <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 700;">Owner Review</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
+                @using (Html.BeginForm("Approve", "Requisitions", new { id = Model.Id }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="yk-btn yk-btn-primary">Approve</button>
+                }
+
+                @using (Html.BeginForm("Reject", "Requisitions", new { id = Model.Id }, FormMethod.Post, new { style = "flex: 1; display: flex; gap: 10px; align-items: flex-end; min-width: 300px;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div style="flex: 1;">
+                        <label for="reason" class="yk-label">Reason for rejecting</label>
+                        <input type="text" id="reason" name="reason" class="yk-input" placeholder="Enter revision remarks..." />
+                    </div>
+                    <button type="submit" class="yk-btn yk-btn-secondary">Reject (Return)</button>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.Status == "Returned")
+    {
+        <div class="no-print yk-divider"></div>
+        <div class="no-print" style="display: flex; justify-content: flex-end; gap: 10px;">
+            <a href="@Url.Action("Revise", new { id = Model.Id })" class="yk-btn yk-btn-primary">
+                Revise this request
+            </a>
+            @using (Html.BeginForm("Cancel", "Requisitions", new { id = Model.Id }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="yk-btn yk-btn-danger">
+                    Cancel this request
+                </button>
+            }
+        </div>
+    }
+</div>

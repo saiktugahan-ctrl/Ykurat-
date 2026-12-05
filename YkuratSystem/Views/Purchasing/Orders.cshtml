@@ -1,0 +1,51 @@
+﻿@model IEnumerable<YkuratSystem.ViewModels.PurchaseOrderRow>
+@{
+    ViewBag.Title = "Purchase orders";
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">Purchasing</h1>
+
+<div class="subnav">
+    <a href="@Url.Action("Index")">Replenishment requests</a>
+    <a class="on" href="@Url.Action("Orders")">Purchase orders</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty">No purchase orders yet.</div>
+}
+else
+{
+    <table class="ykt-table">
+        <thead>
+            <tr>
+                <th>PO no.</th>
+                <th>Request</th>
+                <th>Supplier</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.PoNumber</td>
+                    <td>@o.RepFNo</td>
+                    <td>@o.SupplierName</td>
+                    <td>@o.ItemName</td>
+                    <td>@o.Qty</td>
+                    <td>₱@o.Total.ToString("N2")</td>
+                    <td>@o.PaymentMethod</td>
+                    <td>@o.DateCreated.ToString("MM/dd/yyyy")</td>
+                    <td><span class="pill ordered">@o.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

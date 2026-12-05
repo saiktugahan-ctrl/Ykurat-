@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="da64941a3eae492198e69180c2da04c1" Name="Diagram1" ZoomLevel="77">
+      <Diagram DiagramId="da64941a3eae492198e69180c2da04c1" Name="Diagram1" ZoomLevel="36">
         <EntityTypeShape EntityType="YkuratDBModel.Item" Width="1.5" PointX="0.75" PointY="1" IsExpanded="true" />
         <EntityTypeShape EntityType="YkuratDBModel.RequisitionItem" Width="1.5" PointX="3" PointY="1" IsExpanded="true" />
         <EntityTypeShape EntityType="YkuratDBModel.Requisition" Width="1.5" PointX="0.75" PointY="4.875" IsExpanded="true" />
@@ -13,6 +13,16 @@
         <EntityTypeShape EntityType="YkuratDBModel.ReplenishmentForm" Width="1.5" PointX="3" PointY="5" />
         <AssociationConnector Association="YkuratDBModel.FK_RepF_Items" />
         <AssociationConnector Association="YkuratDBModel.FK_RepF_Requisitions" />
+        <EntityTypeShape EntityType="YkuratDBModel.PurchaseOrderItem" Width="1.5" PointX="7.5" PointY="1.375" />
+        <EntityTypeShape EntityType="YkuratDBModel.PurchaseOrder" Width="1.5" PointX="5.25" PointY="4.875" />
+        <EntityTypeShape EntityType="YkuratDBModel.SupplierQuotation" Width="1.5" PointX="8.25" PointY="5" />
+        <EntityTypeShape EntityType="YkuratDBModel.Supplier" Width="1.5" PointX="3" PointY="9.25" />
+        <AssociationConnector Association="YkuratDBModel.FK__PurchaseO__ItemI__5EBF139D" />
+        <AssociationConnector Association="YkuratDBModel.FK__PurchaseO__Purch__5DCAEF64" />
+        <AssociationConnector Association="YkuratDBModel.FK__PurchaseO__Reple__5629CD9C" />
+        <AssociationConnector Association="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5" />
+        <AssociationConnector Association="YkuratDBModel.FK__SupplierQ__Reple__4E88ABD4" />
+        <AssociationConnector Association="YkuratDBModel.FK__SupplierQ__Suppl__4F7CD00D" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

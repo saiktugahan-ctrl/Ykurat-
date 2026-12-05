@@ -19,6 +19,7 @@ namespace YkuratSystem.Models
         {
             this.RequisitionItems = new HashSet<RequisitionItem>();
             this.ReplenishmentForms = new HashSet<ReplenishmentForm>();
+            this.PurchaseOrderItems = new HashSet<PurchaseOrderItem>();
         }
     
         public int Id { get; set; }
@@ -32,5 +33,7 @@ namespace YkuratSystem.Models
         public virtual ICollection<RequisitionItem> RequisitionItems { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ReplenishmentForm> ReplenishmentForms { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PurchaseOrderItem> PurchaseOrderItems { get; set; }
     }
 }

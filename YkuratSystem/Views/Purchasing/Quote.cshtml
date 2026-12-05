@@ -1,0 +1,120 @@
+﻿@model YkuratSystem.ViewModels.QuoteVM
+@{
+    ViewBag.Title = "Quotations " + Model.RepFNo;
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">@Model.RepFNo</h1>
+
+<div class="panel summary">
+    <div><span class="lbl">Item</span>@Model.ItemName</div>
+    <div><span class="lbl">Quantity to buy</span>@Model.Qty</div>
+    <div><span class="lbl">Requisition</span>#@Model.RequisitionId (@Model.RequestedBy)</div>
+    <div><span class="lbl">Purpose</span>@Model.Purpose</div>
+    <div><span class="lbl">Date needed</span>@Model.DateNeeded.ToString("MM/dd/yyyy")</div>
+    <div><span class="lbl">Status</span><span class="pill @Model.StageClass">@Model.Stage</span></div>
+    @if (Model.PoNumber != null)
+    {
+        <div><span class="lbl">Purchase order</span>@Model.PoNumber</div>
+    }
+</div>
+
+<h2 class="section-title">Supplier quotations</h2>
+
+@if (Model.Quotes.Count == 0)
+{
+    <div class="empty">No quotations yet. Add at least 2 suppliers below to compare prices.</div>
+}
+else
+{
+    using (Html.BeginForm("GeneratePO", "Purchasing", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.RepFId" />
+        <table class="ykt-table">
+            <thead>
+                <tr>
+                    @if (Model.CanEdit)
+                    {
+                        <th></th>
+}
+                    <th>Supplier</th>
+                    <th>Specifications</th>
+                    <th>Unit price</th>
+                    <th>Total</th>
+                    <th>Lead time</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in Model.Quotes)
+                {
+                    <tr class="@(q.UnitPrice == Model.Lowest ? "lowest" : "")">
+                        @if (Model.CanEdit)
+                        {
+                            <td><input type="radio" name="quotationId" value="@q.Id" /></td>
+                        }
+                        <td>@q.SupplierName @(q.IsSelected ? Html.Raw("<span class=\"pill ordered\">Selected</span>") : null)</td>
+                        <td>@q.Specs</td>
+                        <td>₱@q.UnitPrice.ToString("N2") @(q.UnitPrice == Model.Lowest ? Html.Raw("<span class=\"tag\">Lowest</span>") : null)</td>
+                        <td>₱@((q.UnitPrice * Model.Qty).ToString("N2"))</td>
+                        <td>@q.LeadDays day(s)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        if (Model.CanEdit)
+        {
+            <div class="panel approve">
+                <h3>Owner decision</h3>
+                <label>Payment method</label>
+                <select name="paymentMethod">
+                    <option value="">Choose</option>
+                    <option value="COD">COD</option>
+                    <option value="Bank transfer">Bank transfer</option>
+                </select>
+                <button type="submit" class="btn" disabled="@(Model.Quotes.Count < 2)">Approve and create PO</button>
+                @if (Model.Quotes.Count < 2)
+                {
+                    <span class="muted">Add one more quotation to enable this.</span>
+                }
+            </div>
+        }
+    }
+}
+
+@if (Model.CanEdit)
+{
+    if (Model.Quotes.Count < 3)
+    {
+        <h2 class="section-title">Add a quotation</h2>
+        if (Model.Suppliers.Count == 0)
+        {
+            <div class="empty">No more active suppliers to quote.</div>
+        }
+        else
+        {
+            using (Html.BeginForm("AddQuote", "Purchasing", FormMethod.Post, new { @class = "panel formgrid" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.RepFId" />
+                <div><label>Supplier</label>@Html.DropDownList("supplierId", Model.Suppliers, "Choose supplier", new { @class = "form-select", required = "required" })</div>
+                <div><label>Unit price (₱)</label><input type="number" name="unitPrice" step="0.01" min="0.01" required /></div>
+                <div><label>Lead time (days)</label><input type="number" name="leadDays" min="0" value="1" required /></div>
+                <div class="wide"><label>Specifications</label><input type="text" name="specs" maxlength="200" /></div>
+                <div><button type="submit" class="btn">Save quotation</button></div>
+            }
+        }
+    }
+
+    <h2 class="section-title">Not approved</h2>
+    using (Html.BeginForm("Reject", "Purchasing", FormMethod.Post, new { @class = "panel formgrid" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.RepFId" />
+        <div class="wide"><label>Reason (the requester will see it)</label><input type="text" name="reason" maxlength="200" required /></div>
+        <div><button type="submit" class="btn ghost">Return to requester</button></div>
+    }
+}
+
+<p><a href="@Url.Action("Index")">Back to requests</a></p>

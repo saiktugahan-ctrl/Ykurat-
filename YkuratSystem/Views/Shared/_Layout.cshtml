@@ -109,15 +109,15 @@
                 </a>
 
                 <div class="yk-side-section">03 · Purchasing</div>
-                <span class="yk-side-link is-disabled" title="Awaiting teammate Purchasing module">
+                <a href="@Url.Action("Index", "Purchasing", new { area = "" })"
+                   class="yk-side-link @(currentController == "Purchasing" ? "is-active" : "")">
                     <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="8" cy="21" r="1" />
                         <circle cx="19" cy="21" r="1" />
                         <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
                     </svg>
                     <span>Quotations &amp; PO</span>
-                    <small class="yk-side-tag">Soon</small>
-                </span>
+                </a>
 
                 <div class="yk-side-section">04 · Delivery &amp; Issuance</div>
                 <span class="yk-side-link is-disabled" title="Awaiting teammate Delivery module">

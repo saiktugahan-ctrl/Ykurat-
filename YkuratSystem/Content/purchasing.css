@@ -1,0 +1,202 @@
+﻿/* Matches the existing Ykurat look: black table headers, red accent, soft status pills */
+.page-title {
+    border-left: 5px solid #d9232d;
+    padding-left: 12px;
+    font-weight: 700;
+    margin: 24px 0 16px;
+}
+
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 28px 0 10px;
+}
+
+.subnav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+    .subnav a {
+        padding: 8px 14px;
+        border-radius: 6px;
+        background: #e6e6e6;
+        color: #222;
+        text-decoration: none;
+    }
+
+        .subnav a.on {
+            background: #d9232d;
+            color: #fff;
+        }
+
+.ykt-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+    .ykt-table th {
+        background: #0d0d0d;
+        color: #fff;
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 3px solid #d9232d;
+    }
+
+    .ykt-table td {
+        padding: 11px 10px;
+        border-bottom: 1px solid #ececec;
+        vertical-align: middle;
+    }
+
+    .ykt-table tr.lowest td {
+        background: #f1faf4;
+    }
+
+.pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+    .pill.pending {
+        background: #fdf0c8;
+        color: #7a5a00;
+    }
+
+    .pill.quoted {
+        background: #dbe8fb;
+        color: #1d4a99;
+    }
+
+    .pill.ordered {
+        background: #d6f1df;
+        color: #17653a;
+    }
+
+    .pill.rejected {
+        background: #e4e4e4;
+        color: #444;
+    }
+
+.tag {
+    margin-left: 6px;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #17653a;
+}
+
+.panel {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+}
+
+.lbl {
+    display: block;
+    font-size: .8rem;
+    color: #666;
+    margin-bottom: 2px;
+}
+
+.approve h3 {
+    font-size: 1rem;
+    margin: 0 0 10px;
+}
+
+.approve select {
+    padding: 8px;
+    margin: 0 10px;
+}
+
+.formgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+    .formgrid .wide {
+        grid-column: 1 / -1;
+    }
+
+    .formgrid label, .approve label {
+        display: block;
+        font-size: .85rem;
+        margin-bottom: 4px;
+    }
+
+    .formgrid input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+.btn {
+    background: #d9232d;
+    color: #fff;
+    border: 0;
+    padding: 9px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+    .btn:hover {
+        background: #b81c25;
+    }
+
+    .btn:disabled {
+        background: #bdbdbd;
+        cursor: not-allowed;
+    }
+
+    .btn.ghost {
+        background: #fff;
+        color: #d9232d;
+        border: 1px solid #d9232d;
+    }
+
+.note {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+    .note.ok {
+        background: #d6f1df;
+        color: #17653a;
+    }
+
+    .note.err {
+        background: #fbe0e2;
+        color: #8f1820;
+    }
+
+.empty {
+    background: #fff;
+    padding: 18px;
+    border-radius: 8px;
+    color: #555;
+}
+
+.muted {
+    color: #666;
+    font-size: .9rem;
+}

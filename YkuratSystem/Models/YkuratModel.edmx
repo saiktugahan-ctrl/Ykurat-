@@ -16,6 +16,29 @@
           <Property Name="QuantityReserved" Type="int" Nullable="false" />
           <Property Name="MinimumLevel" Type="int" Nullable="false" />
         </EntityType>
+        <EntityType Name="PurchaseOrderItems">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PurchaseOrderId" Type="int" Nullable="false" />
+          <Property Name="ItemId" Type="int" Nullable="false" />
+          <Property Name="Quantity" Type="int" Nullable="false" />
+          <Property Name="UnitPrice" Type="decimal" Precision="12" Scale="2" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PurchaseOrders">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PoNumber" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="ReplenishmentFormId" Type="int" Nullable="false" />
+          <Property Name="SupplierId" Type="int" Nullable="false" />
+          <Property Name="TotalAmount" Type="decimal" Precision="12" Scale="2" Nullable="false" />
+          <Property Name="PaymentMethod" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="ReplenishmentForms">
           <Key>
             <PropertyRef Name="Id" />
@@ -49,6 +72,101 @@
           <Property Name="Status" Type="nvarchar" MaxLength="30" Nullable="false" />
           <Property Name="RejectReason" Type="nvarchar" MaxLength="200" />
         </EntityType>
+        <EntityType Name="SupplierQuotations">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ReplenishmentFormId" Type="int" Nullable="false" />
+          <Property Name="SupplierId" Type="int" Nullable="false" />
+          <Property Name="UnitPrice" Type="decimal" Precision="12" Scale="2" Nullable="false" />
+          <Property Name="Specifications" Type="nvarchar" MaxLength="200" />
+          <Property Name="LeadTimeDays" Type="int" Nullable="false" />
+          <Property Name="DateRecorded" Type="datetime" Nullable="false" />
+          <Property Name="IsSelected" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Suppliers">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="ContactNumber" Type="nvarchar" MaxLength="50" />
+          <Property Name="Address" Type="nvarchar" MaxLength="200" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+        </EntityType>
+        <Association Name="FK__PurchaseO__ItemI__5EBF139D">
+          <End Role="Items" Type="Self.Items" Multiplicity="1" />
+          <End Role="PurchaseOrderItems" Type="Self.PurchaseOrderItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrderItems">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Purch__5DCAEF64">
+          <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="1" />
+          <End Role="PurchaseOrderItems" Type="Self.PurchaseOrderItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PurchaseOrders">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrderItems">
+              <PropertyRef Name="PurchaseOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Reple__5629CD9C">
+          <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="1" />
+          <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReplenishmentForms">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrders">
+              <PropertyRef Name="ReplenishmentFormId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Suppl__571DF1D5">
+          <End Role="Suppliers" Type="Self.Suppliers" Multiplicity="1" />
+          <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Suppliers">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrders">
+              <PropertyRef Name="SupplierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplierQ__Reple__4E88ABD4">
+          <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="1" />
+          <End Role="SupplierQuotations" Type="Self.SupplierQuotations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReplenishmentForms">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplierQuotations">
+              <PropertyRef Name="ReplenishmentFormId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplierQ__Suppl__4F7CD00D">
+          <End Role="Suppliers" Type="Self.Suppliers" Multiplicity="1" />
+          <End Role="SupplierQuotations" Type="Self.SupplierQuotations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Suppliers">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplierQuotations">
+              <PropertyRef Name="SupplierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_RepF_Items">
           <End Role="Items" Type="Self.Items" Multiplicity="1" />
           <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="*" />
@@ -99,9 +217,37 @@
         </Association>
         <EntityContainer Name="YkuratDBModelStoreContainer">
           <EntitySet Name="Items" EntityType="Self.Items" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PurchaseOrderItems" EntityType="Self.PurchaseOrderItems" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PurchaseOrders" EntityType="Self.PurchaseOrders" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ReplenishmentForms" EntityType="Self.ReplenishmentForms" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="RequisitionItems" EntityType="Self.RequisitionItems" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Requisitions" EntityType="Self.Requisitions" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SupplierQuotations" EntityType="Self.SupplierQuotations" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Suppliers" EntityType="Self.Suppliers" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__PurchaseO__ItemI__5EBF139D" Association="Self.FK__PurchaseO__ItemI__5EBF139D">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="PurchaseOrderItems" EntitySet="PurchaseOrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Purch__5DCAEF64" Association="Self.FK__PurchaseO__Purch__5DCAEF64">
+            <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
+            <End Role="PurchaseOrderItems" EntitySet="PurchaseOrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Reple__5629CD9C" Association="Self.FK__PurchaseO__Reple__5629CD9C">
+            <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
+            <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Suppl__571DF1D5" Association="Self.FK__PurchaseO__Suppl__571DF1D5">
+            <End Role="Suppliers" EntitySet="Suppliers" />
+            <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplierQ__Reple__4E88ABD4" Association="Self.FK__SupplierQ__Reple__4E88ABD4">
+            <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
+            <End Role="SupplierQuotations" EntitySet="SupplierQuotations" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplierQ__Suppl__4F7CD00D" Association="Self.FK__SupplierQ__Suppl__4F7CD00D">
+            <End Role="Suppliers" EntitySet="Suppliers" />
+            <End Role="SupplierQuotations" EntitySet="SupplierQuotations" />
+          </AssociationSet>
           <AssociationSet Name="FK_RepF_Items" Association="Self.FK_RepF_Items">
             <End Role="Items" EntitySet="Items" />
             <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
@@ -135,6 +281,7 @@
           <Property Name="MinimumLevel" Type="Int32" Nullable="false" />
           <NavigationProperty Name="RequisitionItems" Relationship="Self.FK_RequisitionItems_Items" FromRole="Items" ToRole="RequisitionItems" />
           <NavigationProperty Name="ReplenishmentForms" Relationship="YkuratDBModel.FK_RepF_Items" FromRole="Item" ToRole="ReplenishmentForm" />
+          <NavigationProperty Name="PurchaseOrderItems" Relationship="YkuratDBModel.FK__PurchaseO__ItemI__5EBF139D" FromRole="Item" ToRole="PurchaseOrderItem" />
         </EntityType>
         <EntityType Name="RequisitionItem">
           <Key>
@@ -207,6 +354,34 @@
             <End Role="Requisition" EntitySet="Requisitions" />
             <End Role="ReplenishmentForm" EntitySet="ReplenishmentForms" />
           </AssociationSet>
+          <EntitySet Name="PurchaseOrderItems" EntityType="YkuratDBModel.PurchaseOrderItem" />
+          <EntitySet Name="PurchaseOrders" EntityType="YkuratDBModel.PurchaseOrder" />
+          <EntitySet Name="SupplierQuotations" EntityType="YkuratDBModel.SupplierQuotation" />
+          <EntitySet Name="Suppliers" EntityType="YkuratDBModel.Supplier" />
+          <AssociationSet Name="FK__PurchaseO__ItemI__5EBF139D" Association="YkuratDBModel.FK__PurchaseO__ItemI__5EBF139D">
+            <End Role="Item" EntitySet="Items" />
+            <End Role="PurchaseOrderItem" EntitySet="PurchaseOrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Purch__5DCAEF64" Association="YkuratDBModel.FK__PurchaseO__Purch__5DCAEF64">
+            <End Role="PurchaseOrder" EntitySet="PurchaseOrders" />
+            <End Role="PurchaseOrderItem" EntitySet="PurchaseOrderItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Reple__5629CD9C" Association="YkuratDBModel.FK__PurchaseO__Reple__5629CD9C">
+            <End Role="ReplenishmentForm" EntitySet="ReplenishmentForms" />
+            <End Role="PurchaseOrder" EntitySet="PurchaseOrders" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__Suppl__571DF1D5" Association="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5">
+            <End Role="Supplier" EntitySet="Suppliers" />
+            <End Role="PurchaseOrder" EntitySet="PurchaseOrders" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplierQ__Reple__4E88ABD4" Association="YkuratDBModel.FK__SupplierQ__Reple__4E88ABD4">
+            <End Role="ReplenishmentForm" EntitySet="ReplenishmentForms" />
+            <End Role="SupplierQuotation" EntitySet="SupplierQuotations" />
+          </AssociationSet>
+          <AssociationSet Name="FK__SupplierQ__Suppl__4F7CD00D" Association="YkuratDBModel.FK__SupplierQ__Suppl__4F7CD00D">
+            <End Role="Supplier" EntitySet="Suppliers" />
+            <End Role="SupplierQuotation" EntitySet="SupplierQuotations" />
+          </AssociationSet>
         </EntityContainer>
         <EntityType Name="ReplenishmentForm">
           <Key>
@@ -220,6 +395,8 @@
           <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="Item" Relationship="YkuratDBModel.FK_RepF_Items" FromRole="ReplenishmentForm" ToRole="Item" />
           <NavigationProperty Name="Requisition" Relationship="YkuratDBModel.FK_RepF_Requisitions" FromRole="ReplenishmentForm" ToRole="Requisition" />
+          <NavigationProperty Name="PurchaseOrders" Relationship="YkuratDBModel.FK__PurchaseO__Reple__5629CD9C" FromRole="ReplenishmentForm" ToRole="PurchaseOrder" />
+          <NavigationProperty Name="SupplierQuotations" Relationship="YkuratDBModel.FK__SupplierQ__Reple__4E88ABD4" FromRole="ReplenishmentForm" ToRole="SupplierQuotation" />
         </EntityType>
         <Association Name="FK_RepF_Items">
           <End Type="YkuratDBModel.Item" Role="Item" Multiplicity="1" />
@@ -242,6 +419,133 @@
             </Principal>
             <Dependent Role="ReplenishmentForm">
               <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PurchaseOrderItem">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PurchaseOrderId" Type="Int32" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" Nullable="false" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <Property Name="UnitPrice" Type="Decimal" Nullable="false" Precision="12" Scale="2" />
+          <NavigationProperty Name="Item" Relationship="YkuratDBModel.FK__PurchaseO__ItemI__5EBF139D" FromRole="PurchaseOrderItem" ToRole="Item" />
+          <NavigationProperty Name="PurchaseOrder" Relationship="YkuratDBModel.FK__PurchaseO__Purch__5DCAEF64" FromRole="PurchaseOrderItem" ToRole="PurchaseOrder" />
+        </EntityType>
+        <EntityType Name="PurchaseOrder">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PoNumber" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="ReplenishmentFormId" Type="Int32" Nullable="false" />
+          <Property Name="SupplierId" Type="Int32" Nullable="false" />
+          <Property Name="TotalAmount" Type="Decimal" Nullable="false" Precision="12" Scale="2" />
+          <Property Name="PaymentMethod" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="PurchaseOrderItems" Relationship="YkuratDBModel.FK__PurchaseO__Purch__5DCAEF64" FromRole="PurchaseOrder" ToRole="PurchaseOrderItem" />
+          <NavigationProperty Name="ReplenishmentForm" Relationship="YkuratDBModel.FK__PurchaseO__Reple__5629CD9C" FromRole="PurchaseOrder" ToRole="ReplenishmentForm" />
+          <NavigationProperty Name="Supplier" Relationship="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5" FromRole="PurchaseOrder" ToRole="Supplier" />
+        </EntityType>
+        <EntityType Name="SupplierQuotation">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ReplenishmentFormId" Type="Int32" Nullable="false" />
+          <Property Name="SupplierId" Type="Int32" Nullable="false" />
+          <Property Name="UnitPrice" Type="Decimal" Nullable="false" Precision="12" Scale="2" />
+          <Property Name="Specifications" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="LeadTimeDays" Type="Int32" Nullable="false" />
+          <Property Name="DateRecorded" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="IsSelected" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="ReplenishmentForm" Relationship="YkuratDBModel.FK__SupplierQ__Reple__4E88ABD4" FromRole="SupplierQuotation" ToRole="ReplenishmentForm" />
+          <NavigationProperty Name="Supplier" Relationship="YkuratDBModel.FK__SupplierQ__Suppl__4F7CD00D" FromRole="SupplierQuotation" ToRole="Supplier" />
+        </EntityType>
+        <EntityType Name="Supplier">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ContactNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="PurchaseOrders" Relationship="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5" FromRole="Supplier" ToRole="PurchaseOrder" />
+          <NavigationProperty Name="SupplierQuotations" Relationship="YkuratDBModel.FK__SupplierQ__Suppl__4F7CD00D" FromRole="Supplier" ToRole="SupplierQuotation" />
+        </EntityType>
+        <Association Name="FK__PurchaseO__ItemI__5EBF139D">
+          <End Type="YkuratDBModel.Item" Role="Item" Multiplicity="1" />
+          <End Type="YkuratDBModel.PurchaseOrderItem" Role="PurchaseOrderItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrderItem">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Purch__5DCAEF64">
+          <End Type="YkuratDBModel.PurchaseOrder" Role="PurchaseOrder" Multiplicity="1" />
+          <End Type="YkuratDBModel.PurchaseOrderItem" Role="PurchaseOrderItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PurchaseOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrderItem">
+              <PropertyRef Name="PurchaseOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Reple__5629CD9C">
+          <End Type="YkuratDBModel.ReplenishmentForm" Role="ReplenishmentForm" Multiplicity="1" />
+          <End Type="YkuratDBModel.PurchaseOrder" Role="PurchaseOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReplenishmentForm">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrder">
+              <PropertyRef Name="ReplenishmentFormId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__Suppl__571DF1D5">
+          <End Type="YkuratDBModel.Supplier" Role="Supplier" Multiplicity="1" />
+          <End Type="YkuratDBModel.PurchaseOrder" Role="PurchaseOrder" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Supplier">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="PurchaseOrder">
+              <PropertyRef Name="SupplierId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplierQ__Reple__4E88ABD4">
+          <End Type="YkuratDBModel.ReplenishmentForm" Role="ReplenishmentForm" Multiplicity="1" />
+          <End Type="YkuratDBModel.SupplierQuotation" Role="SupplierQuotation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReplenishmentForm">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplierQuotation">
+              <PropertyRef Name="ReplenishmentFormId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__SupplierQ__Suppl__4F7CD00D">
+          <End Type="YkuratDBModel.Supplier" Role="Supplier" Multiplicity="1" />
+          <End Type="YkuratDBModel.SupplierQuotation" Role="SupplierQuotation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Supplier">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="SupplierQuotation">
+              <PropertyRef Name="SupplierId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -295,6 +599,56 @@
                 <ScalarProperty Name="ShortageQuantity" ColumnName="ShortageQuantity" />
                 <ScalarProperty Name="ItemId" ColumnName="ItemId" />
                 <ScalarProperty Name="RequisitionId" ColumnName="RequisitionId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PurchaseOrderItems">
+            <EntityTypeMapping TypeName="YkuratDBModel.PurchaseOrderItem">
+              <MappingFragment StoreEntitySet="PurchaseOrderItems">
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="PurchaseOrderId" ColumnName="PurchaseOrderId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PurchaseOrders">
+            <EntityTypeMapping TypeName="YkuratDBModel.PurchaseOrder">
+              <MappingFragment StoreEntitySet="PurchaseOrders">
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="PaymentMethod" ColumnName="PaymentMethod" />
+                <ScalarProperty Name="TotalAmount" ColumnName="TotalAmount" />
+                <ScalarProperty Name="SupplierId" ColumnName="SupplierId" />
+                <ScalarProperty Name="ReplenishmentFormId" ColumnName="ReplenishmentFormId" />
+                <ScalarProperty Name="PoNumber" ColumnName="PoNumber" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SupplierQuotations">
+            <EntityTypeMapping TypeName="YkuratDBModel.SupplierQuotation">
+              <MappingFragment StoreEntitySet="SupplierQuotations">
+                <ScalarProperty Name="IsSelected" ColumnName="IsSelected" />
+                <ScalarProperty Name="DateRecorded" ColumnName="DateRecorded" />
+                <ScalarProperty Name="LeadTimeDays" ColumnName="LeadTimeDays" />
+                <ScalarProperty Name="Specifications" ColumnName="Specifications" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="SupplierId" ColumnName="SupplierId" />
+                <ScalarProperty Name="ReplenishmentFormId" ColumnName="ReplenishmentFormId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Suppliers">
+            <EntityTypeMapping TypeName="YkuratDBModel.Supplier">
+              <MappingFragment StoreEntitySet="Suppliers">
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="ContactNumber" ColumnName="ContactNumber" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

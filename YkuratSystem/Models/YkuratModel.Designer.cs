@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'D:\YkuratSystem\YkuratSystem\Models\YkuratModel.edmx'. 
+﻿// T4 code generation is enabled for model 'C:\Users\Administrator\source\repos\Ykurat-\YkuratSystem\Models\YkuratModel.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

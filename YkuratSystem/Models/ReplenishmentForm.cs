@@ -14,6 +14,13 @@ namespace YkuratSystem.Models
     
     public partial class ReplenishmentForm
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public ReplenishmentForm()
+        {
+            this.PurchaseOrders = new HashSet<PurchaseOrder>();
+            this.SupplierQuotations = new HashSet<SupplierQuotation>();
+        }
+    
         public int Id { get; set; }
         public int RequisitionId { get; set; }
         public int ItemId { get; set; }
@@ -23,5 +30,9 @@ namespace YkuratSystem.Models
     
         public virtual Item Item { get; set; }
         public virtual Requisition Requisition { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<PurchaseOrder> PurchaseOrders { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<SupplierQuotation> SupplierQuotations { get; set; }
     }
 }

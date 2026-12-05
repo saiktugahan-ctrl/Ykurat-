@@ -29,5 +29,9 @@ namespace YkuratSystem.Models
         public virtual DbSet<RequisitionItem> RequisitionItems { get; set; }
         public virtual DbSet<Requisition> Requisitions { get; set; }
         public virtual DbSet<ReplenishmentForm> ReplenishmentForms { get; set; }
+        public virtual DbSet<PurchaseOrderItem> PurchaseOrderItems { get; set; }
+        public virtual DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+        public virtual DbSet<SupplierQuotation> SupplierQuotations { get; set; }
+        public virtual DbSet<Supplier> Suppliers { get; set; }
     }
 }

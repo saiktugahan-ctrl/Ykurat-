@@ -1,0 +1,49 @@
+﻿@model IEnumerable<YkuratSystem.ViewModels.RepFRow>
+@{
+    ViewBag.Title = "Purchasing";
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">Purchasing</h1>
+
+<div class="subnav">
+    <a class="on" href="@Url.Action("Index")">Replenishment requests</a>
+    <a href="@Url.Action("Orders")">Purchase orders</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty">No open replenishment requests. Inventory creates one when stock is not enough for an approved requisition.</div>
+}
+else
+{
+    <table class="ykt-table">
+        <thead>
+            <tr>
+                <th>RepF</th>
+                <th>Requisition</th>
+                <th>Item</th>
+                <th>Qty to buy</th>
+                <th>Requested by</th>
+                <th>Date needed</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.RepFNo</td>
+                    <td>#@r.RequisitionId</td>
+                    <td>@r.ItemName</td>
+                    <td>@r.Qty</td>
+                    <td>@r.RequestedBy</td>
+                    <td>@r.DateNeeded.ToString("MM/dd/yyyy")</td>
+                    <td><span class="pill @r.StageClass">@r.Stage</span></td>
+                    <td><a href="@Url.Action("Quote", new { id = r.Id })">@(r.QuoteCount == 0 && r.PoNumber == null ? "Get quotes" : "Details")</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

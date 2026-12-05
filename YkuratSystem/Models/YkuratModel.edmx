@@ -5,6 +5,15 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
     <Schema Namespace="YkuratDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="BudgetSettings">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MonthlyLimit" Type="decimal" Precision="12" Scale="2" Nullable="false" />
+          <Property Name="DateSet" Type="datetime" Nullable="false" />
+          <Property Name="Note" Type="nvarchar" MaxLength="200" />
+        </EntityType>
         <EntityType Name="Items">
           <Key>
             <PropertyRef Name="Id" />
@@ -216,6 +225,7 @@
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="YkuratDBModelStoreContainer">
+          <EntitySet Name="BudgetSettings" EntityType="Self.BudgetSettings" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Items" EntityType="Self.Items" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PurchaseOrderItems" EntityType="Self.PurchaseOrderItems" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PurchaseOrders" EntityType="Self.PurchaseOrders" Schema="dbo" store:Type="Tables" />
@@ -382,6 +392,7 @@
             <End Role="Supplier" EntitySet="Suppliers" />
             <End Role="SupplierQuotation" EntitySet="SupplierQuotations" />
           </AssociationSet>
+          <EntitySet Name="BudgetSettings" EntityType="YkuratDBModel.BudgetSetting" />
         </EntityContainer>
         <EntityType Name="ReplenishmentForm">
           <Key>
@@ -549,6 +560,15 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="BudgetSetting">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MonthlyLimit" Type="Decimal" Nullable="false" Precision="12" Scale="2" />
+          <Property Name="DateSet" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Note" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -649,6 +669,16 @@
                 <ScalarProperty Name="Address" ColumnName="Address" />
                 <ScalarProperty Name="ContactNumber" ColumnName="ContactNumber" />
                 <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="BudgetSettings">
+            <EntityTypeMapping TypeName="YkuratDBModel.BudgetSetting">
+              <MappingFragment StoreEntitySet="BudgetSettings">
+                <ScalarProperty Name="Note" ColumnName="Note" />
+                <ScalarProperty Name="DateSet" ColumnName="DateSet" />
+                <ScalarProperty Name="MonthlyLimit" ColumnName="MonthlyLimit" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

@@ -23,6 +23,7 @@
         <AssociationConnector Association="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5" />
         <AssociationConnector Association="YkuratDBModel.FK__SupplierQ__Reple__4E88ABD4" />
         <AssociationConnector Association="YkuratDBModel.FK__SupplierQ__Suppl__4F7CD00D" />
+        <EntityTypeShape EntityType="YkuratDBModel.BudgetSetting" Width="1.5" PointX="7.375" PointY="8.75" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

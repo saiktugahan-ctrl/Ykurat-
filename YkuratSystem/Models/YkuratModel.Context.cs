@@ -33,5 +33,6 @@ namespace YkuratSystem.Models
         public virtual DbSet<PurchaseOrder> PurchaseOrders { get; set; }
         public virtual DbSet<SupplierQuotation> SupplierQuotations { get; set; }
         public virtual DbSet<Supplier> Suppliers { get; set; }
+        public virtual DbSet<BudgetSetting> BudgetSettings { get; set; }
     }
 }

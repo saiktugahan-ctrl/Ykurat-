@@ -1,0 +1,99 @@
+﻿@model YkuratSystem.ViewModels.BudgetPageVM
+@{
+    ViewBag.Title = "Budget";
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">Purchasing</h1>
+
+<div class="subnav">
+    <a href="@Url.Action("Index")">Replenishment requests</a>
+    <a href="@Url.Action("Orders")">Purchase orders</a>
+    <a href="@Url.Action("Suppliers")">Suppliers</a>
+    <a class="on" href="@Url.Action("Budget")">Budget</a>
+</div>
+
+<div class="panel summary">
+    <div><span class="lbl">Monthly budget</span>₱@((Model.Info.MonthlyLimit ?? 0m).ToString("N2"))</div>
+    <div><span class="lbl">Used in @Model.MonthLabel</span>₱@Model.Info.Used.ToString("N2")</div>
+    <div>
+        <span class="lbl">Remaining</span>
+        <strong class="@(Model.Info.Remaining < 0 ? "over" : "")">₱@Model.Info.Remaining.ToString("N2")</strong>
+    </div>
+</div>
+
+@if (!Model.Info.IsSet)
+{
+    <div class="note err">No monthly budget is set yet. Purchase orders cannot be approved until you set one.</div>
+}
+
+<h2 class="section-title">Set the monthly budget</h2>
+@using (Html.BeginForm("BudgetSet", "Purchasing", FormMethod.Post, new { @class = "panel formgrid" }))
+{
+    @Html.AntiForgeryToken()
+    <div><label>Monthly budget (₱)</label><input type="number" name="amount" step="0.01" min="0.01" required /></div>
+    <div class="wide"><label>Note (optional)</label><input type="text" name="note" maxlength="200" /></div>
+    <div><button type="submit" class="btn">Save budget</button></div>
+}
+
+<h2 class="section-title">Purchase orders counted in @Model.MonthLabel</h2>
+@if (!Model.Orders.Any())
+{
+    <div class="empty">No purchase orders this month yet.</div>
+}
+else
+{
+    <table class="ykt-table">
+        <thead>
+            <tr>
+                <th>PO no.</th>
+                <th>Supplier</th>
+                <th>Item</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model.Orders)
+            {
+                <tr>
+                    <td><a href="@Url.Action("OrderDetails", new { id = o.Id })">@o.PoNumber</a></td>
+                    <td>@o.SupplierName</td>
+                    <td>@o.ItemName</td>
+                    <td>₱@o.Total.ToString("N2")</td>
+                    <td>@o.DateCreated.ToString("MM/dd/yyyy")</td>
+                    <td><span class="pill @o.StatusClass">@o.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2 class="section-title">Budget history</h2>
+@if (!Model.History.Any())
+{
+    <div class="empty">No budget has been set yet.</div>
+}
+else
+{
+    <table class="ykt-table">
+        <thead>
+            <tr>
+                <th>Monthly budget</th>
+                <th>Date set</th>
+                <th>Note</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model.History)
+            {
+                <tr>
+                    <td>₱@h.Amount.ToString("N2")</td>
+                    <td>@h.DateSet.ToString("MM/dd/yyyy hh:mm tt")</td>
+                    <td>@h.Note</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

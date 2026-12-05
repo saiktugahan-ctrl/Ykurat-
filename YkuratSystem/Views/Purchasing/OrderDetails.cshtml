@@ -1,0 +1,91 @@
+﻿@model YkuratSystem.ViewModels.PODetailsVM
+@{
+    ViewBag.Title = Model.PoNumber;
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<div class="actions no-print">
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+    <a class="btn ghost" href="@Url.Action("Orders")">Back to orders</a>
+
+    @if (Model.Status == "Ordered")
+    {
+        using (Html.BeginForm("MarkReceived", "Purchasing", new { id = Model.Id }, FormMethod.Post, new { @class = "inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn" onclick="return confirm('Mark as received and add the items to stock?');">Mark as received</button>
+        }
+        using (Html.BeginForm("CancelPO", "Purchasing", new { id = Model.Id }, FormMethod.Post, new { @class = "inline" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn ghost" onclick="return confirm('Cancel this purchase order?');">Cancel order</button>
+        }
+    }
+</div>
+
+<div class="po-doc">
+    <div class="po-head">
+        <div>
+            <h2>Ykurat Motorparts</h2>
+            <div class="muted">Abuno, Pajac, Lapu-Lapu City</div>
+        </div>
+        <div class="po-ref">
+            <div class="po-title">PURCHASE ORDER</div>
+            <div><strong>@Model.PoNumber</strong></div>
+            <div>Date: @Model.DateCreated.ToString("MM/dd/yyyy")</div>
+            <div><span class="pill @Model.StatusClass">@Model.Status</span></div>
+        </div>
+    </div>
+
+    <div class="po-grid">
+        <div>
+            <span class="lbl">Supplier</span>
+            <strong>@Model.SupplierName</strong><br />
+            @Model.SupplierContact<br />
+            @Model.SupplierAddress
+        </div>
+        <div>
+            <span class="lbl">Request</span>
+            @Model.RepFNo (Requisition #@Model.RequisitionId)<br />
+            Requested by: @Model.RequestedBy<br />
+            Purpose: @Model.Purpose
+        </div>
+        <div>
+            <span class="lbl">Payment method</span>
+            @Model.PaymentMethod
+        </div>
+        <div>
+            <span class="lbl">Expected delivery</span>
+            @Model.ExpectedDate.ToString("MM/dd/yyyy") (@Model.LeadDays day(s) after the order)
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit price</th>
+                <th class="num">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Lines)
+            {
+                <tr>
+                    <td>@l.ItemName</td>
+                    <td class="num">@l.Qty</td>
+                    <td class="num">₱@l.UnitPrice.ToString("N2")</td>
+                    <td class="num">₱@l.Amount.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="po-total">Total: ₱@Model.Total.ToString("N2")</div>
+
+    <div class="po-sign">
+        <div>Prepared by (Purchasing)</div>
+        <div>Approved by (Owner)</div>
+    </div>
+</div>

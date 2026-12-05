@@ -1,6 +1,7 @@
 ﻿@model YkuratSystem.ViewModels.QuoteVM
 @{
     ViewBag.Title = "Quotations " + Model.RepFNo;
+    var budget = ViewBag.Budget as YkuratSystem.ViewModels.BudgetInfo;
 }
 <link href="~/Content/purchasing.css" rel="stylesheet" />
 
@@ -18,6 +19,23 @@
         <div><span class="lbl">Purchase order</span>@Model.PoNumber</div>
     }
 </div>
+
+@if (budget != null)
+{
+    if (budget.IsSet)
+    {
+        <div class="budget-line">
+            Monthly budget: <strong>₱@budget.MonthlyLimit.Value.ToString("N2")</strong>
+            · Used: ₱@budget.Used.ToString("N2")
+            · Remaining: <strong class="@(budget.Remaining < 0 ? "over" : "")">₱@budget.Remaining.ToString("N2")</strong>
+            · <a href="@Url.Action("Budget")">Budget</a>
+        </div>
+    }
+    else
+    {
+        <div class="note err">No monthly budget is set. <a href="@Url.Action("Budget")">Set it in the Budget tab</a> before approving an order.</div>
+    }
+}
 
 <h2 class="section-title">Supplier quotations</h2>
 
@@ -39,15 +57,17 @@ else
                         <th></th>
 }
                     <th>Supplier</th>
-                    <th>Specifications</th>
+                    <th>Specifications / quality</th>
                     <th>Unit price</th>
                     <th>Total</th>
                     <th>Lead time</th>
+                    <th>Budget</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var q in Model.Quotes)
                 {
+                    var total = q.UnitPrice * Model.Qty;
                     <tr class="@(q.UnitPrice == Model.Lowest ? "lowest" : "")">
                         @if (Model.CanEdit)
                         {
@@ -56,8 +76,21 @@ else
                         <td>@q.SupplierName @(q.IsSelected ? Html.Raw("<span class=\"pill ordered\">Selected</span>") : null)</td>
                         <td>@q.Specs</td>
                         <td>₱@q.UnitPrice.ToString("N2") @(q.UnitPrice == Model.Lowest ? Html.Raw("<span class=\"tag\">Lowest</span>") : null)</td>
-                        <td>₱@((q.UnitPrice * Model.Qty).ToString("N2"))</td>
+                        <td>₱@total.ToString("N2")</td>
                         <td>@q.LeadDays day(s)</td>
+                        <td>
+                            @if (budget != null && budget.IsSet)
+                            {
+                                if (total <= budget.Remaining)
+                                {
+                                    <span class="pill ordered">Within budget</span>
+                                }
+                                else
+                                {
+                                    <span class="pill rejected">Over budget</span>
+                                }
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -90,7 +123,7 @@ else
         <h2 class="section-title">Add a quotation</h2>
         if (Model.Suppliers.Count == 0)
         {
-            <div class="empty">No more active suppliers to quote.</div>
+            <div class="empty">No more active suppliers to quote. <a href="@Url.Action("Suppliers")">Add a supplier</a>.</div>
         }
         else
         {
@@ -101,7 +134,7 @@ else
                 <div><label>Supplier</label>@Html.DropDownList("supplierId", Model.Suppliers, "Choose supplier", new { @class = "form-select", required = "required" })</div>
                 <div><label>Unit price (₱)</label><input type="number" name="unitPrice" step="0.01" min="0.01" required /></div>
                 <div><label>Lead time (days)</label><input type="number" name="leadDays" min="0" value="1" required /></div>
-                <div class="wide"><label>Specifications</label><input type="text" name="specs" maxlength="200" /></div>
+                <div class="wide"><label>Specifications / quality notes</label><input type="text" name="specs" maxlength="200" /></div>
                 <div><button type="submit" class="btn">Save quotation</button></div>
             }
         }

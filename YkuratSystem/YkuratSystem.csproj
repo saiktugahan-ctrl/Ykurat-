@@ -132,10 +132,14 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventoryController.cs" />
     <Compile Include="Controllers\ItemsController.cs" />
+    <Compile Include="Controllers\PurchasingController.Budget.cs" />
     <Compile Include="Controllers\PurchasingController.cs" />
     <Compile Include="Controllers\RequisitionsController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Models\BudgetSetting.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\InventoryService.cs" />
     <Compile Include="Models\Item.cs">
@@ -179,6 +183,7 @@
       <DependentUpon>YkuratModel.edmx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ViewModels\BudgetModels.cs" />
     <Compile Include="ViewModels\PurchasingModels.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -265,6 +270,10 @@
     <Content Include="Views\Purchasing\Index.cshtml" />
     <Content Include="Views\Purchasing\Quote.cshtml" />
     <Content Include="Views\Purchasing\Orders.cshtml" />
+    <Content Include="Views\Purchasing\Suppliers.cshtml" />
+    <Content Include="Views\Purchasing\SupplierForm.cshtml" />
+    <Content Include="Views\Purchasing\OrderDetails.cshtml" />
+    <Content Include="Views\Purchasing\Budget.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

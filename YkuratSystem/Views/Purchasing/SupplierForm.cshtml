@@ -1,0 +1,46 @@
+﻿@model YkuratSystem.ViewModels.SupplierForm
+@{
+    ViewBag.Title = Model.Id == 0 ? "Add supplier" : "Edit supplier";
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">@ViewBag.Title</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    @Html.ValidationSummary(true, "", new { @class = "note err" })
+}
+
+@using (Html.BeginForm(Model.Id == 0 ? "SupplierCreate" : "SupplierEdit", "Purchasing", FormMethod.Post, new { @class = "panel formgrid" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+
+    <div>
+        <label>Supplier name</label>
+        @Html.TextBoxFor(m => m.Name, new { maxlength = 100, required = "required" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+    <div>
+        <label>Contact number</label>
+        @Html.TextBoxFor(m => m.ContactNumber, new { maxlength = 50 })
+        @Html.ValidationMessageFor(m => m.ContactNumber, "", new { @class = "text-danger" })
+    </div>
+    <div class="wide">
+        <label>Address</label>
+        @Html.TextBoxFor(m => m.Address, new { maxlength = 200 })
+        @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+    </div>
+
+    if (Model.Id != 0)
+    {
+        <div class="wide">
+            <label>@Html.CheckBoxFor(m => m.IsActive) Active (inactive suppliers do not appear when recording quotations)</label>
+        </div>
+    }
+
+    <div class="wide">
+        <button type="submit" class="btn">Save</button>
+        <a href="@Url.Action("Suppliers")">Cancel</a>
+    </div>
+}

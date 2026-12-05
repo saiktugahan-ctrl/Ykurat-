@@ -8,11 +8,13 @@ using YkuratSystem.ViewModels;
 
 namespace YkuratSystem.Controllers
 {
-    public class PurchasingController : Controller
+    public partial class PurchasingController : Controller
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();
 
-        // 1. Open Replenishment Forms from Inventory (connector A)
+        // ================= REPLENISHMENT REQUESTS =================
+
+        // Open Replenishment Forms from Inventory (connector A)
         public ActionResult Index()
         {
             var rows = db.ReplenishmentForms
@@ -36,7 +38,8 @@ namespace YkuratSystem.Controllers
             return View(rows);
         }
 
-        // 2. Record and compare quotations
+        // ================= QUOTATIONS =================
+
         public ActionResult Quote(int id)
         {
             var vm = BuildQuoteVm(id);
@@ -80,7 +83,7 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Quote", new { id = id });
         }
 
-        // 3. Owner approves -> official Purchase Order (connector B to Delivery)
+        // Owner approves -> official Purchase Order (connector B to Delivery)
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult GeneratePO(int id, int? quotationId, string paymentMethod)
         {
@@ -100,6 +103,18 @@ namespace YkuratSystem.Controllers
                 TempData["Error"] = "Choose a payment method.";
             else
             {
+                var orderTotal = chosen.UnitPrice * repf.ShortageQuantity;
+                var budget = GetBudget();
+                if (!budget.IsSet)
+                {
+                    TempData["Error"] = "No monthly budget is set yet. Set it in the Budget tab first.";
+                    return RedirectToAction("Quote", new { id = id });
+                }
+                if (orderTotal > budget.Remaining)
+                {
+                    TempData["Error"] = "This order (PHP " + orderTotal.ToString("N2") + ") is over the remaining monthly budget (PHP " + budget.Remaining.ToString("N2") + "). Choose a cheaper supplier or return the request to the requester.";
+                    return RedirectToAction("Quote", new { id = id });
+                }
                 foreach (var q in quotes) q.IsSelected = (q.Id == chosen.Id);
 
                 var nextId = (db.PurchaseOrders.Max(p => (int?)p.Id) ?? 0) + 1;
@@ -123,12 +138,12 @@ namespace YkuratSystem.Controllers
                 db.SaveChanges();
 
                 TempData["Success"] = "Purchase order " + po.PoNumber + " created.";
-                return RedirectToAction("Orders");
+                return RedirectToAction("OrderDetails", new { id = po.Id });
             }
             return RedirectToAction("Quote", new { id = id });
         }
 
-        // 4. Owner does not approve -> back to Requisition as "Returned" (connector C)
+        // Owner does not approve -> back to Requisition as "Returned" (connector C)
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Reject(int id, string reason)
         {
@@ -176,7 +191,8 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Index");
         }
 
-        // 5. Purchase orders list (Delivery will read these)
+        // ================= PURCHASE ORDERS =================
+
         public ActionResult Orders()
         {
             var rows = db.PurchaseOrders
@@ -192,13 +208,226 @@ namespace YkuratSystem.Controllers
                     Total = p.TotalAmount,
                     PaymentMethod = p.PaymentMethod,
                     Status = p.Status,
-                    DateCreated = p.DateCreated
+                    DateCreated = p.DateCreated,
+                    LeadDays = p.ReplenishmentForm.SupplierQuotations
+                                .Where(q => q.SupplierId == p.SupplierId)
+                                .Select(q => (int?)q.LeadTimeDays)
+                                .FirstOrDefault() ?? 0
                 })
                 .ToList();
             return View(rows);
         }
 
-        // ---------- helpers ----------
+        // The printable PO document
+        public ActionResult OrderDetails(int id)
+        {
+            var po = db.PurchaseOrders
+                .Include(p => p.Supplier)
+                .Include(p => p.ReplenishmentForm.Requisition)
+                .Include(p => p.PurchaseOrderItems.Select(i => i.Item))
+                .FirstOrDefault(p => p.Id == id);
+            if (po == null) return HttpNotFound();
+
+            var lead = db.SupplierQuotations
+                .Where(q => q.ReplenishmentFormId == po.ReplenishmentFormId && q.SupplierId == po.SupplierId)
+                .Select(q => (int?)q.LeadTimeDays)
+                .FirstOrDefault() ?? 0;
+
+            var vm = new PODetailsVM
+            {
+                Id = po.Id,
+                PoNumber = po.PoNumber,
+                Status = po.Status,
+                DateCreated = po.DateCreated,
+                PaymentMethod = po.PaymentMethod,
+                SupplierName = po.Supplier.Name,
+                SupplierContact = po.Supplier.ContactNumber,
+                SupplierAddress = po.Supplier.Address,
+                RepFId = po.ReplenishmentFormId,
+                RequisitionId = po.ReplenishmentForm.RequisitionId,
+                RequestedBy = po.ReplenishmentForm.Requisition.RequesterName,
+                Purpose = po.ReplenishmentForm.Requisition.Purpose,
+                LeadDays = lead,
+                Total = po.TotalAmount,
+                Lines = po.PurchaseOrderItems
+                    .Select(i => new POLine { ItemName = i.Item.Name, Qty = i.Quantity, UnitPrice = i.UnitPrice })
+                    .ToList()
+            };
+            return View(vm);
+        }
+
+        // TEMPORARY: stands in for the Delivery module until it exists.
+        // Remove this button when the Delivery teammate adds real receiving,
+        // otherwise the stock would be added twice.
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult MarkReceived(int id)
+        {
+            var po = db.PurchaseOrders.Include(p => p.PurchaseOrderItems).FirstOrDefault(p => p.Id == id);
+            if (po == null) return HttpNotFound();
+
+            if (po.Status != "Ordered")
+            {
+                TempData["Error"] = "Only an Ordered purchase order can be received.";
+                return RedirectToAction("OrderDetails", new { id = id });
+            }
+
+            using (var tx = db.Database.BeginTransaction())
+            {
+                try
+                {
+                    var service = new InventoryService(db);
+                    foreach (var line in po.PurchaseOrderItems.ToList())
+                    {
+                        var error = service.ReceiveStock(line.ItemId, line.Quantity);
+                        if (error != null) throw new InvalidOperationException(error);
+                    }
+
+                    po.Status = "Received";
+                    db.SaveChanges();
+
+                    // same as Inventory's Receive: fill Pending requests with the new stock
+                    var pendingIds = db.Requisitions.Where(r => r.Status == "Pending").Select(r => r.Id).ToList();
+                    foreach (var pid in pendingIds)
+                    {
+                        service.AllocateToRequisition(pid);
+                    }
+
+                    tx.Commit();
+                    TempData["Success"] = "Items received and added to stock. Pending requests were filled where possible.";
+                }
+                catch
+                {
+                    tx.Rollback();
+                    TempData["Error"] = "Something went wrong. Nothing was changed.";
+                }
+            }
+            return RedirectToAction("OrderDetails", new { id = id });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult CancelPO(int id)
+        {
+            var po = db.PurchaseOrders.Find(id);
+            if (po == null) return HttpNotFound();
+
+            if (po.Status != "Ordered")
+            {
+                TempData["Error"] = "Only an Ordered purchase order can be cancelled.";
+            }
+            else
+            {
+                po.Status = "Cancelled";
+                db.SaveChanges();
+                TempData["Success"] = "Purchase order cancelled. The request is open again for quotations.";
+            }
+            return RedirectToAction("OrderDetails", new { id = id });
+        }
+
+        // ================= SUPPLIERS =================
+
+        public ActionResult Suppliers()
+        {
+            var rows = db.Suppliers
+                .OrderByDescending(s => s.IsActive)
+                .ThenBy(s => s.Name)
+                .Select(s => new SupplierRow
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    ContactNumber = s.ContactNumber,
+                    Address = s.Address,
+                    IsActive = s.IsActive,
+                    QuoteCount = s.SupplierQuotations.Count(),
+                    OrderCount = s.PurchaseOrders.Count()
+                })
+                .ToList();
+            return View(rows);
+        }
+
+        public ActionResult SupplierCreate()
+        {
+            return View("SupplierForm", new SupplierForm { IsActive = true });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult SupplierCreate(SupplierForm model)
+        {
+            ValidateSupplier(model);
+            if (!ModelState.IsValid) return View("SupplierForm", model);
+
+            db.Suppliers.Add(new Supplier
+            {
+                Name = model.Name.Trim(),
+                ContactNumber = Clean(model.ContactNumber),
+                Address = Clean(model.Address),
+                IsActive = true
+            });
+            db.SaveChanges();
+            TempData["Success"] = "Supplier added.";
+            return RedirectToAction("Suppliers");
+        }
+
+        public ActionResult SupplierEdit(int id)
+        {
+            var s = db.Suppliers.Find(id);
+            if (s == null) return HttpNotFound();
+            return View("SupplierForm", new SupplierForm
+            {
+                Id = s.Id,
+                Name = s.Name,
+                ContactNumber = s.ContactNumber,
+                Address = s.Address,
+                IsActive = s.IsActive
+            });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult SupplierEdit(SupplierForm model)
+        {
+            var s = db.Suppliers.Find(model.Id);
+            if (s == null) return HttpNotFound();
+
+            ValidateSupplier(model);
+            if (!ModelState.IsValid) return View("SupplierForm", model);
+
+            s.Name = model.Name.Trim();
+            s.ContactNumber = Clean(model.ContactNumber);
+            s.Address = Clean(model.Address);
+            s.IsActive = model.IsActive;
+            db.SaveChanges();
+            TempData["Success"] = "Supplier updated.";
+            return RedirectToAction("Suppliers");
+        }
+
+        // Suppliers are never deleted, only set active or inactive
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult SupplierToggle(int id)
+        {
+            var s = db.Suppliers.Find(id);
+            if (s == null) return HttpNotFound();
+            s.IsActive = !s.IsActive;
+            db.SaveChanges();
+            TempData["Success"] = s.IsActive ? "Supplier is active again." : "Supplier set to inactive.";
+            return RedirectToAction("Suppliers");
+        }
+
+        // ================= HELPERS =================
+
+        private void ValidateSupplier(SupplierForm model)
+        {
+            if (!string.IsNullOrWhiteSpace(model.Name))
+            {
+                var name = model.Name.Trim();
+                if (db.Suppliers.Any(s => s.Name == name && s.Id != model.Id))
+                    ModelState.AddModelError("Name", "A supplier with this name already exists.");
+            }
+        }
+
+        private static string Clean(string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        }
+
         private bool CanChange(ReplenishmentForm repf)
         {
             return repf.Status == "Open" &&

@@ -9,6 +9,8 @@
 <div class="subnav">
     <a href="@Url.Action("Index")">Replenishment requests</a>
     <a class="on" href="@Url.Action("Orders")">Purchase orders</a>
+    <a href="@Url.Action("Suppliers")">Suppliers</a>
+    <a href="@Url.Action("Budget")">Budget</a>
 </div>
 
 @if (!Model.Any())
@@ -27,8 +29,9 @@ else
                 <th>Qty</th>
                 <th>Total</th>
                 <th>Payment</th>
-                <th>Date</th>
+                <th>Expected</th>
                 <th>Status</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -42,8 +45,9 @@ else
                     <td>@o.Qty</td>
                     <td>₱@o.Total.ToString("N2")</td>
                     <td>@o.PaymentMethod</td>
-                    <td>@o.DateCreated.ToString("MM/dd/yyyy")</td>
-                    <td><span class="pill ordered">@o.Status</span></td>
+                    <td>@o.ExpectedDate.ToString("MM/dd/yyyy")</td>
+                    <td><span class="pill @o.StatusClass">@o.Status</span></td>
+                    <td><a href="@Url.Action("OrderDetails", new { id = o.Id })">View</a></td>
                 </tr>
             }
         </tbody>

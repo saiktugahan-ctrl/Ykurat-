@@ -1,0 +1,60 @@
+﻿@model IEnumerable<YkuratSystem.ViewModels.SupplierRow>
+@{
+    ViewBag.Title = "Suppliers";
+}
+<link href="~/Content/purchasing.css" rel="stylesheet" />
+
+<h1 class="page-title">Purchasing</h1>
+
+<div class="subnav">
+    <a href="@Url.Action("Index")">Replenishment requests</a>
+    <a href="@Url.Action("Orders")">Purchase orders</a>
+    <a class="on" href="@Url.Action("Suppliers")">Suppliers</a>
+    <a href="@Url.Action("Budget")">Budget</a>
+</div>
+
+<div class="actions">
+    <a class="btn" href="@Url.Action("SupplierCreate")">Add supplier</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty">No suppliers yet. Add the suppliers you buy from.</div>
+}
+else
+{
+    <table class="ykt-table">
+        <thead>
+            <tr>
+                <th>Supplier</th>
+                <th>Contact</th>
+                <th>Address</th>
+                <th>Quotations</th>
+                <th>Orders</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Name</td>
+                    <td>@s.ContactNumber</td>
+                    <td>@s.Address</td>
+                    <td>@s.QuoteCount</td>
+                    <td>@s.OrderCount</td>
+                    <td><span class="pill @(s.IsActive ? "ordered" : "rejected")">@(s.IsActive ? "Active" : "Inactive")</span></td>
+                    <td>
+                        <a href="@Url.Action("SupplierEdit", new { id = s.Id })">Edit</a>
+                        @using (Html.BeginForm("SupplierToggle", "Purchasing", new { id = s.Id }, FormMethod.Post, new { @class = "inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn ghost small">@(s.IsActive ? "Set inactive" : "Set active")</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

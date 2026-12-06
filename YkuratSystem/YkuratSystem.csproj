@@ -129,6 +129,7 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\DeliveryController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventoryController.cs" />
     <Compile Include="Controllers\ItemsController.cs" />
@@ -141,7 +142,20 @@
     <Compile Include="Models\BudgetSetting.cs">
       <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\DeliveryIssuanceVM.cs" />
+    <Compile Include="Models\DeliveryReceipt.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DeliveryReceiptItem.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\InventoryService.cs" />
+    <Compile Include="Models\IssuanceSlip.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\IssuanceSlipItem.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\Item.cs">
       <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
@@ -274,6 +288,12 @@
     <Content Include="Views\Purchasing\SupplierForm.cshtml" />
     <Content Include="Views\Purchasing\OrderDetails.cshtml" />
     <Content Include="Views\Purchasing\Budget.cshtml" />
+    <Content Include="Views\Delivery\Index.cshtml" />
+    <Content Include="Views\Delivery\Receive.cshtml" />
+    <Content Include="Views\Delivery\ReceiptDetails.cshtml" />
+    <Content Include="Views\Delivery\Issuances.cshtml" />
+    <Content Include="Views\Delivery\CreateIssuance.cshtml" />
+    <Content Include="Views\Delivery\IssuanceDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

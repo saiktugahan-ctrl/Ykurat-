@@ -256,52 +256,11 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
-        // TEMPORARY: stands in for the Delivery module until it exists.
-        // Remove this button when the Delivery teammate adds real receiving,
-        // otherwise the stock would be added twice.
+        // Redirects safely to the real Delivery Receipt (DR) receiving flow so stock is never added twice.
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult MarkReceived(int id)
         {
-            var po = db.PurchaseOrders.Include(p => p.PurchaseOrderItems).FirstOrDefault(p => p.Id == id);
-            if (po == null) return HttpNotFound();
-
-            if (po.Status != "Ordered")
-            {
-                TempData["Error"] = "Only an Ordered purchase order can be received.";
-                return RedirectToAction("OrderDetails", new { id = id });
-            }
-
-            using (var tx = db.Database.BeginTransaction())
-            {
-                try
-                {
-                    var service = new InventoryService(db);
-                    foreach (var line in po.PurchaseOrderItems.ToList())
-                    {
-                        var error = service.ReceiveStock(line.ItemId, line.Quantity);
-                        if (error != null) throw new InvalidOperationException(error);
-                    }
-
-                    po.Status = "Received";
-                    db.SaveChanges();
-
-                    // same as Inventory's Receive: fill Pending requests with the new stock
-                    var pendingIds = db.Requisitions.Where(r => r.Status == "Pending").Select(r => r.Id).ToList();
-                    foreach (var pid in pendingIds)
-                    {
-                        service.AllocateToRequisition(pid);
-                    }
-
-                    tx.Commit();
-                    TempData["Success"] = "Items received and added to stock. Pending requests were filled where possible.";
-                }
-                catch
-                {
-                    tx.Rollback();
-                    TempData["Error"] = "Something went wrong. Nothing was changed.";
-                }
-            }
-            return RedirectToAction("OrderDetails", new { id = id });
+            return RedirectToAction("Receive", "Delivery", new { id = id });
         }
 
         [HttpPost, ValidateAntiForgeryToken]

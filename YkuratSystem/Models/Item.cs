@@ -20,6 +20,8 @@ namespace YkuratSystem.Models
             this.RequisitionItems = new HashSet<RequisitionItem>();
             this.ReplenishmentForms = new HashSet<ReplenishmentForm>();
             this.PurchaseOrderItems = new HashSet<PurchaseOrderItem>();
+            this.DeliveryReceiptItems = new HashSet<DeliveryReceiptItem>();
+            this.IssuanceSlipItems = new HashSet<IssuanceSlipItem>();
         }
     
         public int Id { get; set; }
@@ -35,5 +37,9 @@ namespace YkuratSystem.Models
         public virtual ICollection<ReplenishmentForm> ReplenishmentForms { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PurchaseOrderItem> PurchaseOrderItems { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DeliveryReceiptItem> DeliveryReceiptItems { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<IssuanceSlipItem> IssuanceSlipItems { get; set; }
     }
 }

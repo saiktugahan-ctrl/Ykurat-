@@ -10,11 +10,9 @@
 
     @if (Model.Status == "Ordered")
     {
-        using (Html.BeginForm("MarkReceived", "Purchasing", new { id = Model.Id }, FormMethod.Post, new { @class = "inline" }))
-        {
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn" onclick="return confirm('Mark as received and add the items to stock?');">Mark as received</button>
-        }
+        <a href="@Url.Action("Receive", "Delivery", new { id = Model.Id })" class="btn">
+            Record Delivery Receipt (DR)
+        </a>
         using (Html.BeginForm("CancelPO", "Purchasing", new { id = Model.Id }, FormMethod.Post, new { @class = "inline" }))
         {
             @Html.AntiForgeryToken()

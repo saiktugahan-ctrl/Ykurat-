@@ -14,6 +14,52 @@
           <Property Name="DateSet" Type="datetime" Nullable="false" />
           <Property Name="Note" Type="nvarchar" MaxLength="200" />
         </EntityType>
+        <EntityType Name="DeliveryReceiptItems">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DeliveryReceiptId" Type="int" Nullable="false" />
+          <Property Name="ItemId" Type="int" Nullable="false" />
+          <Property Name="QuantityDelivered" Type="int" Nullable="false" />
+          <Property Name="QuantityAccepted" Type="int" Nullable="false" />
+          <Property Name="QuantityRejected" Type="int" Nullable="false" />
+          <Property Name="Remarks" Type="nvarchar" MaxLength="200" />
+        </EntityType>
+        <EntityType Name="DeliveryReceipts">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DrNumber" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="PurchaseOrderId" Type="int" Nullable="false" />
+          <Property Name="DateReceived" Type="datetime" Nullable="false" />
+          <Property Name="ReceivedBy" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Remarks" Type="nvarchar" MaxLength="200" />
+        </EntityType>
+        <EntityType Name="IssuanceSlipItems">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="IssuanceSlipId" Type="int" Nullable="false" />
+          <Property Name="ItemId" Type="int" Nullable="false" />
+          <Property Name="Quantity" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="IssuanceSlips">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="IsNumber" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="RequisitionId" Type="int" Nullable="false" />
+          <Property Name="IssuedTo" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="IssuedBy" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="DateIssued" Type="datetime" Nullable="false" />
+          <Property Name="AcknowledgedBy" Type="nvarchar" MaxLength="100" />
+          <Property Name="DateAcknowledged" Type="datetime" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+        </EntityType>
         <EntityType Name="Items">
           <Key>
             <PropertyRef Name="Id" />
@@ -104,7 +150,79 @@
           <Property Name="Address" Type="nvarchar" MaxLength="200" />
           <Property Name="IsActive" Type="bit" Nullable="false" />
         </EntityType>
-        <Association Name="FK__PurchaseO__ItemI__5EBF139D">
+        <Association Name="FK__DeliveryR__Deliv__17036CC0">
+          <End Role="DeliveryReceipts" Type="Self.DeliveryReceipts" Multiplicity="1" />
+          <End Role="DeliveryReceiptItems" Type="Self.DeliveryReceiptItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DeliveryReceipts">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceiptItems">
+              <PropertyRef Name="DeliveryReceiptId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DeliveryR__ItemI__17F790F9">
+          <End Role="Items" Type="Self.Items" Multiplicity="1" />
+          <End Role="DeliveryReceiptItems" Type="Self.DeliveryReceiptItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceiptItems">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DeliveryR__Purch__1332DBDC">
+          <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="1" />
+          <End Role="DeliveryReceipts" Type="Self.DeliveryReceipts" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PurchaseOrders">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceipts">
+              <PropertyRef Name="PurchaseOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__Issua__236943A5">
+          <End Role="IssuanceSlips" Type="Self.IssuanceSlips" Multiplicity="1" />
+          <End Role="IssuanceSlipItems" Type="Self.IssuanceSlipItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="IssuanceSlips">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlipItems">
+              <PropertyRef Name="IssuanceSlipId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__ItemI__245D67DE">
+          <End Role="Items" Type="Self.Items" Multiplicity="1" />
+          <End Role="IssuanceSlipItems" Type="Self.IssuanceSlipItems" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Items">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlipItems">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__Requi__1DB06A4F">
+          <End Role="Requisitions" Type="Self.Requisitions" Multiplicity="1" />
+          <End Role="IssuanceSlips" Type="Self.IssuanceSlips" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisitions">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlips">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__PurchaseO__ItemI__0F624AF8">
           <End Role="Items" Type="Self.Items" Multiplicity="1" />
           <End Role="PurchaseOrderItems" Type="Self.PurchaseOrderItems" Multiplicity="*" />
           <ReferentialConstraint>
@@ -116,7 +234,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PurchaseO__Purch__5DCAEF64">
+        <Association Name="FK__PurchaseO__Purch__0E6E26BF">
           <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="1" />
           <End Role="PurchaseOrderItems" Type="Self.PurchaseOrderItems" Multiplicity="*" />
           <ReferentialConstraint>
@@ -128,7 +246,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PurchaseO__Reple__5629CD9C">
+        <Association Name="FK__PurchaseO__Reple__06CD04F7">
           <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="1" />
           <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="*" />
           <ReferentialConstraint>
@@ -140,7 +258,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__PurchaseO__Suppl__571DF1D5">
+        <Association Name="FK__PurchaseO__Suppl__07C12930">
           <End Role="Suppliers" Type="Self.Suppliers" Multiplicity="1" />
           <End Role="PurchaseOrders" Type="Self.PurchaseOrders" Multiplicity="*" />
           <ReferentialConstraint>
@@ -152,7 +270,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SupplierQ__Reple__4E88ABD4">
+        <Association Name="FK__SupplierQ__Reple__7F2BE32F">
           <End Role="ReplenishmentForms" Type="Self.ReplenishmentForms" Multiplicity="1" />
           <End Role="SupplierQuotations" Type="Self.SupplierQuotations" Multiplicity="*" />
           <ReferentialConstraint>
@@ -164,7 +282,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SupplierQ__Suppl__4F7CD00D">
+        <Association Name="FK__SupplierQ__Suppl__00200768">
           <End Role="Suppliers" Type="Self.Suppliers" Multiplicity="1" />
           <End Role="SupplierQuotations" Type="Self.SupplierQuotations" Multiplicity="*" />
           <ReferentialConstraint>
@@ -226,6 +344,10 @@
         </Association>
         <EntityContainer Name="YkuratDBModelStoreContainer">
           <EntitySet Name="BudgetSettings" EntityType="Self.BudgetSettings" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="DeliveryReceiptItems" EntityType="Self.DeliveryReceiptItems" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="DeliveryReceipts" EntityType="Self.DeliveryReceipts" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="IssuanceSlipItems" EntityType="Self.IssuanceSlipItems" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="IssuanceSlips" EntityType="Self.IssuanceSlips" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Items" EntityType="Self.Items" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PurchaseOrderItems" EntityType="Self.PurchaseOrderItems" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="PurchaseOrders" EntityType="Self.PurchaseOrders" Schema="dbo" store:Type="Tables" />
@@ -234,27 +356,51 @@
           <EntitySet Name="Requisitions" EntityType="Self.Requisitions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplierQuotations" EntityType="Self.SupplierQuotations" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Suppliers" EntityType="Self.Suppliers" Schema="dbo" store:Type="Tables" />
-          <AssociationSet Name="FK__PurchaseO__ItemI__5EBF139D" Association="Self.FK__PurchaseO__ItemI__5EBF139D">
+          <AssociationSet Name="FK__DeliveryR__Deliv__17036CC0" Association="Self.FK__DeliveryR__Deliv__17036CC0">
+            <End Role="DeliveryReceipts" EntitySet="DeliveryReceipts" />
+            <End Role="DeliveryReceiptItems" EntitySet="DeliveryReceiptItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DeliveryR__ItemI__17F790F9" Association="Self.FK__DeliveryR__ItemI__17F790F9">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="DeliveryReceiptItems" EntitySet="DeliveryReceiptItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DeliveryR__Purch__1332DBDC" Association="Self.FK__DeliveryR__Purch__1332DBDC">
+            <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
+            <End Role="DeliveryReceipts" EntitySet="DeliveryReceipts" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__Issua__236943A5" Association="Self.FK__IssuanceS__Issua__236943A5">
+            <End Role="IssuanceSlips" EntitySet="IssuanceSlips" />
+            <End Role="IssuanceSlipItems" EntitySet="IssuanceSlipItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__ItemI__245D67DE" Association="Self.FK__IssuanceS__ItemI__245D67DE">
+            <End Role="Items" EntitySet="Items" />
+            <End Role="IssuanceSlipItems" EntitySet="IssuanceSlipItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__Requi__1DB06A4F" Association="Self.FK__IssuanceS__Requi__1DB06A4F">
+            <End Role="Requisitions" EntitySet="Requisitions" />
+            <End Role="IssuanceSlips" EntitySet="IssuanceSlips" />
+          </AssociationSet>
+          <AssociationSet Name="FK__PurchaseO__ItemI__0F624AF8" Association="Self.FK__PurchaseO__ItemI__0F624AF8">
             <End Role="Items" EntitySet="Items" />
             <End Role="PurchaseOrderItems" EntitySet="PurchaseOrderItems" />
           </AssociationSet>
-          <AssociationSet Name="FK__PurchaseO__Purch__5DCAEF64" Association="Self.FK__PurchaseO__Purch__5DCAEF64">
+          <AssociationSet Name="FK__PurchaseO__Purch__0E6E26BF" Association="Self.FK__PurchaseO__Purch__0E6E26BF">
             <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
             <End Role="PurchaseOrderItems" EntitySet="PurchaseOrderItems" />
           </AssociationSet>
-          <AssociationSet Name="FK__PurchaseO__Reple__5629CD9C" Association="Self.FK__PurchaseO__Reple__5629CD9C">
+          <AssociationSet Name="FK__PurchaseO__Reple__06CD04F7" Association="Self.FK__PurchaseO__Reple__06CD04F7">
             <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
             <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
           </AssociationSet>
-          <AssociationSet Name="FK__PurchaseO__Suppl__571DF1D5" Association="Self.FK__PurchaseO__Suppl__571DF1D5">
+          <AssociationSet Name="FK__PurchaseO__Suppl__07C12930" Association="Self.FK__PurchaseO__Suppl__07C12930">
             <End Role="Suppliers" EntitySet="Suppliers" />
             <End Role="PurchaseOrders" EntitySet="PurchaseOrders" />
           </AssociationSet>
-          <AssociationSet Name="FK__SupplierQ__Reple__4E88ABD4" Association="Self.FK__SupplierQ__Reple__4E88ABD4">
+          <AssociationSet Name="FK__SupplierQ__Reple__7F2BE32F" Association="Self.FK__SupplierQ__Reple__7F2BE32F">
             <End Role="ReplenishmentForms" EntitySet="ReplenishmentForms" />
             <End Role="SupplierQuotations" EntitySet="SupplierQuotations" />
           </AssociationSet>
-          <AssociationSet Name="FK__SupplierQ__Suppl__4F7CD00D" Association="Self.FK__SupplierQ__Suppl__4F7CD00D">
+          <AssociationSet Name="FK__SupplierQ__Suppl__00200768" Association="Self.FK__SupplierQ__Suppl__00200768">
             <End Role="Suppliers" EntitySet="Suppliers" />
             <End Role="SupplierQuotations" EntitySet="SupplierQuotations" />
           </AssociationSet>
@@ -292,6 +438,8 @@
           <NavigationProperty Name="RequisitionItems" Relationship="Self.FK_RequisitionItems_Items" FromRole="Items" ToRole="RequisitionItems" />
           <NavigationProperty Name="ReplenishmentForms" Relationship="YkuratDBModel.FK_RepF_Items" FromRole="Item" ToRole="ReplenishmentForm" />
           <NavigationProperty Name="PurchaseOrderItems" Relationship="YkuratDBModel.FK__PurchaseO__ItemI__5EBF139D" FromRole="Item" ToRole="PurchaseOrderItem" />
+          <NavigationProperty Name="DeliveryReceiptItems" Relationship="YkuratDBModel.FK__DeliveryR__ItemI__17F790F9" FromRole="Item" ToRole="DeliveryReceiptItem" />
+          <NavigationProperty Name="IssuanceSlipItems" Relationship="YkuratDBModel.FK__IssuanceS__ItemI__245D67DE" FromRole="Item" ToRole="IssuanceSlipItem" />
         </EntityType>
         <EntityType Name="RequisitionItem">
           <Key>
@@ -318,6 +466,7 @@
           <Property Name="RejectReason" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="RequisitionItems" Relationship="Self.FK_RequisitionItems_Requisitions" FromRole="Requisitions" ToRole="RequisitionItems" />
           <NavigationProperty Name="ReplenishmentForms" Relationship="YkuratDBModel.FK_RepF_Requisitions" FromRole="Requisition" ToRole="ReplenishmentForm" />
+          <NavigationProperty Name="IssuanceSlips" Relationship="YkuratDBModel.FK__IssuanceS__Requi__1DB06A4F" FromRole="Requisition" ToRole="IssuanceSlip" />
         </EntityType>
         <Association Name="FK_RequisitionItems_Items">
           <End Role="Items" Type="Self.Item" Multiplicity="1" />
@@ -393,6 +542,34 @@
             <End Role="SupplierQuotation" EntitySet="SupplierQuotations" />
           </AssociationSet>
           <EntitySet Name="BudgetSettings" EntityType="YkuratDBModel.BudgetSetting" />
+          <EntitySet Name="DeliveryReceiptItems" EntityType="YkuratDBModel.DeliveryReceiptItem" />
+          <EntitySet Name="DeliveryReceipts" EntityType="YkuratDBModel.DeliveryReceipt" />
+          <EntitySet Name="IssuanceSlipItems" EntityType="YkuratDBModel.IssuanceSlipItem" />
+          <EntitySet Name="IssuanceSlips" EntityType="YkuratDBModel.IssuanceSlip" />
+          <AssociationSet Name="FK__DeliveryR__Deliv__17036CC0" Association="YkuratDBModel.FK__DeliveryR__Deliv__17036CC0">
+            <End Role="DeliveryReceipt" EntitySet="DeliveryReceipts" />
+            <End Role="DeliveryReceiptItem" EntitySet="DeliveryReceiptItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DeliveryR__ItemI__17F790F9" Association="YkuratDBModel.FK__DeliveryR__ItemI__17F790F9">
+            <End Role="Item" EntitySet="Items" />
+            <End Role="DeliveryReceiptItem" EntitySet="DeliveryReceiptItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__DeliveryR__Purch__1332DBDC" Association="YkuratDBModel.FK__DeliveryR__Purch__1332DBDC">
+            <End Role="PurchaseOrder" EntitySet="PurchaseOrders" />
+            <End Role="DeliveryReceipt" EntitySet="DeliveryReceipts" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__Issua__236943A5" Association="YkuratDBModel.FK__IssuanceS__Issua__236943A5">
+            <End Role="IssuanceSlip" EntitySet="IssuanceSlips" />
+            <End Role="IssuanceSlipItem" EntitySet="IssuanceSlipItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__ItemI__245D67DE" Association="YkuratDBModel.FK__IssuanceS__ItemI__245D67DE">
+            <End Role="Item" EntitySet="Items" />
+            <End Role="IssuanceSlipItem" EntitySet="IssuanceSlipItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK__IssuanceS__Requi__1DB06A4F" Association="YkuratDBModel.FK__IssuanceS__Requi__1DB06A4F">
+            <End Role="Requisition" EntitySet="Requisitions" />
+            <End Role="IssuanceSlip" EntitySet="IssuanceSlips" />
+          </AssociationSet>
         </EntityContainer>
         <EntityType Name="ReplenishmentForm">
           <Key>
@@ -460,6 +637,7 @@
           <NavigationProperty Name="PurchaseOrderItems" Relationship="YkuratDBModel.FK__PurchaseO__Purch__5DCAEF64" FromRole="PurchaseOrder" ToRole="PurchaseOrderItem" />
           <NavigationProperty Name="ReplenishmentForm" Relationship="YkuratDBModel.FK__PurchaseO__Reple__5629CD9C" FromRole="PurchaseOrder" ToRole="ReplenishmentForm" />
           <NavigationProperty Name="Supplier" Relationship="YkuratDBModel.FK__PurchaseO__Suppl__571DF1D5" FromRole="PurchaseOrder" ToRole="Supplier" />
+          <NavigationProperty Name="DeliveryReceipts" Relationship="YkuratDBModel.FK__DeliveryR__Purch__1332DBDC" FromRole="PurchaseOrder" ToRole="DeliveryReceipt" />
         </EntityType>
         <EntityType Name="SupplierQuotation">
           <Key>
@@ -569,6 +747,132 @@
           <Property Name="DateSet" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="Note" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
         </EntityType>
+        <EntityType Name="DeliveryReceiptItem">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DeliveryReceiptId" Type="Int32" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" Nullable="false" />
+          <Property Name="QuantityDelivered" Type="Int32" Nullable="false" />
+          <Property Name="QuantityAccepted" Type="Int32" Nullable="false" />
+          <Property Name="QuantityRejected" Type="Int32" Nullable="false" />
+          <Property Name="Remarks" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DeliveryReceipt" Relationship="YkuratDBModel.FK__DeliveryR__Deliv__17036CC0" FromRole="DeliveryReceiptItem" ToRole="DeliveryReceipt" />
+          <NavigationProperty Name="Item" Relationship="YkuratDBModel.FK__DeliveryR__ItemI__17F790F9" FromRole="DeliveryReceiptItem" ToRole="Item" />
+        </EntityType>
+        <EntityType Name="DeliveryReceipt">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DrNumber" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="PurchaseOrderId" Type="Int32" Nullable="false" />
+          <Property Name="DateReceived" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ReceivedBy" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Remarks" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DeliveryReceiptItems" Relationship="YkuratDBModel.FK__DeliveryR__Deliv__17036CC0" FromRole="DeliveryReceipt" ToRole="DeliveryReceiptItem" />
+          <NavigationProperty Name="PurchaseOrder" Relationship="YkuratDBModel.FK__DeliveryR__Purch__1332DBDC" FromRole="DeliveryReceipt" ToRole="PurchaseOrder" />
+        </EntityType>
+        <EntityType Name="IssuanceSlipItem">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="IssuanceSlipId" Type="Int32" Nullable="false" />
+          <Property Name="ItemId" Type="Int32" Nullable="false" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="IssuanceSlip" Relationship="YkuratDBModel.FK__IssuanceS__Issua__236943A5" FromRole="IssuanceSlipItem" ToRole="IssuanceSlip" />
+          <NavigationProperty Name="Item" Relationship="YkuratDBModel.FK__IssuanceS__ItemI__245D67DE" FromRole="IssuanceSlipItem" ToRole="Item" />
+        </EntityType>
+        <EntityType Name="IssuanceSlip">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="IsNumber" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="RequisitionId" Type="Int32" Nullable="false" />
+          <Property Name="IssuedTo" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="IssuedBy" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DateIssued" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="AcknowledgedBy" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DateAcknowledged" Type="DateTime" Precision="3" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="IssuanceSlipItems" Relationship="YkuratDBModel.FK__IssuanceS__Issua__236943A5" FromRole="IssuanceSlip" ToRole="IssuanceSlipItem" />
+          <NavigationProperty Name="Requisition" Relationship="YkuratDBModel.FK__IssuanceS__Requi__1DB06A4F" FromRole="IssuanceSlip" ToRole="Requisition" />
+        </EntityType>
+        <Association Name="FK__DeliveryR__Deliv__17036CC0">
+          <End Type="YkuratDBModel.DeliveryReceipt" Role="DeliveryReceipt" Multiplicity="1" />
+          <End Type="YkuratDBModel.DeliveryReceiptItem" Role="DeliveryReceiptItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DeliveryReceipt">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceiptItem">
+              <PropertyRef Name="DeliveryReceiptId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DeliveryR__ItemI__17F790F9">
+          <End Type="YkuratDBModel.Item" Role="Item" Multiplicity="1" />
+          <End Type="YkuratDBModel.DeliveryReceiptItem" Role="DeliveryReceiptItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceiptItem">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__DeliveryR__Purch__1332DBDC">
+          <End Type="YkuratDBModel.PurchaseOrder" Role="PurchaseOrder" Multiplicity="1" />
+          <End Type="YkuratDBModel.DeliveryReceipt" Role="DeliveryReceipt" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PurchaseOrder">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="DeliveryReceipt">
+              <PropertyRef Name="PurchaseOrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__Issua__236943A5">
+          <End Type="YkuratDBModel.IssuanceSlip" Role="IssuanceSlip" Multiplicity="1" />
+          <End Type="YkuratDBModel.IssuanceSlipItem" Role="IssuanceSlipItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="IssuanceSlip">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlipItem">
+              <PropertyRef Name="IssuanceSlipId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__ItemI__245D67DE">
+          <End Type="YkuratDBModel.Item" Role="Item" Multiplicity="1" />
+          <End Type="YkuratDBModel.IssuanceSlipItem" Role="IssuanceSlipItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlipItem">
+              <PropertyRef Name="ItemId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__IssuanceS__Requi__1DB06A4F">
+          <End Type="YkuratDBModel.Requisition" Role="Requisition" Multiplicity="1" />
+          <End Type="YkuratDBModel.IssuanceSlip" Role="IssuanceSlip" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Requisition">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="IssuanceSlip">
+              <PropertyRef Name="RequisitionId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -679,6 +983,56 @@
                 <ScalarProperty Name="Note" ColumnName="Note" />
                 <ScalarProperty Name="DateSet" ColumnName="DateSet" />
                 <ScalarProperty Name="MonthlyLimit" ColumnName="MonthlyLimit" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DeliveryReceiptItems">
+            <EntityTypeMapping TypeName="YkuratDBModel.DeliveryReceiptItem">
+              <MappingFragment StoreEntitySet="DeliveryReceiptItems">
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="QuantityRejected" ColumnName="QuantityRejected" />
+                <ScalarProperty Name="QuantityAccepted" ColumnName="QuantityAccepted" />
+                <ScalarProperty Name="QuantityDelivered" ColumnName="QuantityDelivered" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="DeliveryReceiptId" ColumnName="DeliveryReceiptId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DeliveryReceipts">
+            <EntityTypeMapping TypeName="YkuratDBModel.DeliveryReceipt">
+              <MappingFragment StoreEntitySet="DeliveryReceipts">
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="ReceivedBy" ColumnName="ReceivedBy" />
+                <ScalarProperty Name="DateReceived" ColumnName="DateReceived" />
+                <ScalarProperty Name="PurchaseOrderId" ColumnName="PurchaseOrderId" />
+                <ScalarProperty Name="DrNumber" ColumnName="DrNumber" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="IssuanceSlipItems">
+            <EntityTypeMapping TypeName="YkuratDBModel.IssuanceSlipItem">
+              <MappingFragment StoreEntitySet="IssuanceSlipItems">
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="ItemId" ColumnName="ItemId" />
+                <ScalarProperty Name="IssuanceSlipId" ColumnName="IssuanceSlipId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="IssuanceSlips">
+            <EntityTypeMapping TypeName="YkuratDBModel.IssuanceSlip">
+              <MappingFragment StoreEntitySet="IssuanceSlips">
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="DateAcknowledged" ColumnName="DateAcknowledged" />
+                <ScalarProperty Name="AcknowledgedBy" ColumnName="AcknowledgedBy" />
+                <ScalarProperty Name="DateIssued" ColumnName="DateIssued" />
+                <ScalarProperty Name="IssuedBy" ColumnName="IssuedBy" />
+                <ScalarProperty Name="IssuedTo" ColumnName="IssuedTo" />
+                <ScalarProperty Name="RequisitionId" ColumnName="RequisitionId" />
+                <ScalarProperty Name="IsNumber" ColumnName="IsNumber" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

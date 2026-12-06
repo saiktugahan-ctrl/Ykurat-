@@ -1,0 +1,149 @@
+﻿@model YkuratSystem.Models.DeliveryIndexVM
+@{
+    ViewBag.Title = "Delivery Receipts (DR)";
+    var orderedPos = Model != null && Model.OrderedPurchaseOrders != null
+        ? Model.OrderedPurchaseOrders
+        : new List<YkuratSystem.Models.PurchaseOrder>();
+    var receipts = Model != null && Model.DeliveryReceipts != null
+        ? Model.DeliveryReceipts
+        : new List<YkuratSystem.Models.DeliveryReceipt>();
+
+    int totalAccepted = receipts.Sum(d => d.DeliveryReceiptItems != null ? d.DeliveryReceiptItems.Sum(i => i.QuantityAccepted) : 0);
+    int totalRejected = receipts.Sum(d => d.DeliveryReceiptItems != null ? d.DeliveryReceiptItems.Sum(i => i.QuantityRejected) : 0);
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Delivery Receipts (DR)</h1>
+        <p class="yk-page-subtitle">
+            Inspect incoming supplier deliveries against Purchase Orders, record accepted/rejected items, and update shop stock.
+        </p>
+    </div>
+    <a href="@Url.Action("Issuances", "Delivery", new { area = "" })" class="yk-btn yk-btn-secondary">
+        <span>Go to Issuance Slips (IS/AR)</span>
+    </a>
+</div>
+
+<div class="yk-kpi-strip">
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Awaiting Delivery (Ordered POs)</div>
+        <div class="yk-kpi-value" style="color: #b45309;">@orderedPos.Count</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Recorded Delivery Receipts</div>
+        <div class="yk-kpi-value">@receipts.Count</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Total Units Accepted</div>
+        <div class="yk-kpi-value" style="color: #15803d;">@totalAccepted</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Total Units Rejected</div>
+        <div class="yk-kpi-value" style="color: #dc2626;">@totalRejected</div>
+    </div>
+</div>
+
+<h2 style="font-size: 16px; font-weight: 700; margin: 0 0 12px;">Purchase Orders Awaiting Delivery</h2>
+<div class="yk-surface" style="margin-bottom: 28px;">
+    <div class="yk-table-wrap">
+        <table class="yk-table">
+            <thead>
+                <tr>
+                    <th>PO No.</th>
+                    <th>Supplier</th>
+                    <th>Ordered Items</th>
+                    <th>Payment</th>
+                    <th>Total Amount</th>
+                    <th>Date Ordered</th>
+                    <th class="yk-text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!orderedPos.Any())
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 32px 20px; color: #5c6270;">
+                            No Ordered Purchase Orders waiting for supplier delivery right now.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var po in orderedPos)
+                    {
+                        var itemsText = po.PurchaseOrderItems != null
+                            ? string.Join(", ", po.PurchaseOrderItems.Select(i => (i.Item != null ? i.Item.Name : "Item #" + i.ItemId) + " (x" + i.Quantity + ")"))
+                            : "—";
+                        <tr>
+                            <td class="yk-mono" style="font-weight: 600;">@po.PoNumber</td>
+                            <td style="font-weight: 600;">@(po.Supplier != null ? po.Supplier.Name : "Supplier #" + po.SupplierId)</td>
+                            <td style="font-size: 13px;">@itemsText</td>
+                            <td>@po.PaymentMethod</td>
+                            <td class="yk-mono">PHP @po.TotalAmount.ToString("N2")</td>
+                            <td class="yk-mono">@po.DateCreated.ToString("MMM dd, yyyy")</td>
+                            <td class="yk-text-right">
+                                <a href="@Url.Action("Receive", "Delivery", new { id = po.Id })" class="yk-btn yk-btn-primary yk-btn-sm">
+                                    Receive Delivery
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h2 style="font-size: 16px; font-weight: 700; margin: 0 0 12px;">Recorded Delivery Receipts</h2>
+<div class="yk-surface">
+    <div class="yk-table-wrap">
+        <table class="yk-table">
+            <thead>
+                <tr>
+                    <th>DR No.</th>
+                    <th>PO No.</th>
+                    <th>Supplier</th>
+                    <th>Received By</th>
+                    <th>Date Received</th>
+                    <th>Accepted / Rejected</th>
+                    <th class="yk-text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!receipts.Any())
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 32px 20px; color: #5c6270;">
+                            No Delivery Receipts logged yet.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var dr in receipts)
+                    {
+                        int acc = dr.DeliveryReceiptItems != null ? dr.DeliveryReceiptItems.Sum(i => i.QuantityAccepted) : 0;
+                        int rej = dr.DeliveryReceiptItems != null ? dr.DeliveryReceiptItems.Sum(i => i.QuantityRejected) : 0;
+                        <tr>
+                            <td class="yk-mono" style="font-weight: 600;">@dr.DrNumber</td>
+                            <td class="yk-mono">@(dr.PurchaseOrder != null ? dr.PurchaseOrder.PoNumber : "PO #" + dr.PurchaseOrderId)</td>
+                            <td>@(dr.PurchaseOrder != null && dr.PurchaseOrder.Supplier != null ? dr.PurchaseOrder.Supplier.Name : "—")</td>
+                            <td style="font-weight: 600;">@dr.ReceivedBy</td>
+                            <td class="yk-mono">@dr.DateReceived.ToString("MMM dd, yyyy hh:mm tt")</td>
+                            <td class="yk-mono">
+                                <span style="color: #15803d; font-weight: 600;">@acc accepted</span>
+                                @if (rej > 0)
+                                {
+                                    <span style="color: #dc2626; font-weight: 600;"> · @rej rejected</span>
+                                }
+                            </td>
+                            <td class="yk-text-right">
+                                <a href="@Url.Action("ReceiptDetails", "Delivery", new { id = dr.Id })" class="yk-link">View DR</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

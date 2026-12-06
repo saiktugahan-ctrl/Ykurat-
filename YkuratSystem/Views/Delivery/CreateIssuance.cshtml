@@ -1,0 +1,70 @@
+﻿@model YkuratSystem.Models.IssuanceCreateVM
+@{
+    ViewBag.Title = "Prepare Issuance Slip";
+    var req = ViewBag.Requisition as YkuratSystem.Models.Requisition;
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Prepare Issuance Slip (IS/AR)</h1>
+        <p class="yk-page-subtitle">
+            For <span class="yk-mono">RF-@Model.RequisitionId.ToString("D4")</span> · Requested by <strong>@Model.RequesterName</strong>
+        </p>
+    </div>
+    <a href="@Url.Action("Issuances", "Delivery")" class="yk-btn yk-btn-secondary">Back to Issuances</a>
+</div>
+
+<div class="yk-surface yk-surface-pad">
+    @using (Html.BeginForm("CreateIssuance", "Delivery", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.RequisitionId)
+        @Html.ValidationSummary(true, "", new { @class = "yk-alert yk-alert-danger" })
+
+        <div class="yk-grid-2">
+            <div>
+                @Html.LabelFor(m => m.IssuedTo, "Issued To (Recipient / Mechanic)", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.IssuedTo, new { @class = "yk-input", placeholder = "e.g. Carlo Mendoza" })
+                @Html.ValidationMessageFor(m => m.IssuedTo, "", new { @class = "text-danger small" })
+            </div>
+            <div>
+                @Html.LabelFor(m => m.IssuedBy, "Issued By (Inventory / Shop Custodian)", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.IssuedBy, new { @class = "yk-input", placeholder = "e.g. Jerz Layson" })
+                @Html.ValidationMessageFor(m => m.IssuedBy, "", new { @class = "text-danger small" })
+            </div>
+        </div>
+
+        <div class="yk-divider"></div>
+
+        <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 700;">Items to Issue</h2>
+        <div class="yk-surface">
+            <table class="yk-table">
+                <thead>
+                    <tr>
+                        <th>Tool / Supply Item</th>
+                        <th>Type</th>
+                        <th class="yk-text-right">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (req != null && req.RequisitionItems != null)
+                    {
+                        foreach (var line in req.RequisitionItems)
+                        {
+                            <tr>
+                                <td style="font-weight: 600;">@(line.Item != null ? line.Item.Name : "Item #" + line.ItemId)</td>
+                                <td>@(line.Item != null ? line.Item.Type : "—")</td>
+                                <td class="yk-text-right yk-mono">@line.Quantity</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;">
+            <a href="@Url.Action("Issuances", "Delivery")" class="yk-btn yk-btn-secondary">Cancel</a>
+            <button type="submit" class="yk-btn yk-btn-primary">Create Issuance Slip</button>
+        </div>
+    }
+</div>

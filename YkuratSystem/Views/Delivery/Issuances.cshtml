@@ -1,0 +1,151 @@
+﻿@model YkuratSystem.Models.IssuanceIndexVM
+@{
+    ViewBag.Title = "Issuance Slips (IS/AR)";
+    var readyReqs = Model != null && Model.ReadyRequisitions != null
+        ? Model.ReadyRequisitions
+        : new List<YkuratSystem.Models.Requisition>();
+    var slips = Model != null && Model.IssuanceSlips != null
+        ? Model.IssuanceSlips
+        : new List<YkuratSystem.Models.IssuanceSlip>();
+
+    int preparedCount = slips.Count(s => s.Status == "Prepared");
+    int ackCount = slips.Count(s => s.Status == "Acknowledged");
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Issuance Slips &amp; Acknowledgment Receipts (IS/AR)</h1>
+        <p class="yk-page-subtitle">
+            Issue reserved tools and supplies to requesters, capture receipt acknowledgment, and close completed requisitions.
+        </p>
+    </div>
+    <a href="@Url.Action("Index", "Delivery", new { area = "" })" class="yk-btn yk-btn-secondary">
+        <span>Delivery Receipts (DR)</span>
+    </a>
+</div>
+
+<div class="yk-kpi-strip">
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Ready to Prepare IS</div>
+        <div class="yk-kpi-value" style="color: #b45309;">@readyReqs.Count</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Prepared (Awaiting Sign-Off)</div>
+        <div class="yk-kpi-value" style="color: #c2410c;">@preparedCount</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Acknowledged &amp; Issued</div>
+        <div class="yk-kpi-value" style="color: #15803d;">@ackCount</div>
+    </div>
+    <div class="yk-kpi-cell">
+        <div class="yk-kpi-label">Total Issuance Slips</div>
+        <div class="yk-kpi-value">@slips.Count</div>
+    </div>
+</div>
+
+<h2 style="font-size: 16px; font-weight: 700; margin: 0 0 12px;">Ready-to-Issue Requisitions (Fully Reserved)</h2>
+<div class="yk-surface" style="margin-bottom: 28px;">
+    <div class="yk-table-wrap">
+        <table class="yk-table">
+            <thead>
+                <tr>
+                    <th>RF No.</th>
+                    <th>Requester &amp; Purpose</th>
+                    <th>Reserved Items</th>
+                    <th>Date Needed</th>
+                    <th class="yk-text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!readyReqs.Any())
+                {
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 32px 20px; color: #5c6270;">
+                            No fully reserved requisitions waiting for an Issuance Slip.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var req in readyReqs)
+                    {
+                        var summary = string.Join(", ", req.RequisitionItems.Select(ri =>
+                            (ri.Item != null ? ri.Item.Name : "Item #" + ri.ItemId) + " (x" + ri.Quantity + ")"
+                        ));
+                        <tr>
+                            <td class="yk-mono" style="font-weight: 600;">RF-@req.Id.ToString("D4")</td>
+                            <td>
+                                <div style="font-weight: 600;">@req.RequesterName</div>
+                                <div style="font-size: 12px; color: #5c6270;">@req.Purpose</div>
+                            </td>
+                            <td style="font-size: 13px;">@summary</td>
+                            <td class="yk-mono">@req.DateNeeded.ToString("MMM dd, yyyy")</td>
+                            <td class="yk-text-right">
+                                <a href="@Url.Action("CreateIssuance", "Delivery", new { id = req.Id })" class="yk-btn yk-btn-primary yk-btn-sm">
+                                    Prepare Issuance Slip
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h2 style="font-size: 16px; font-weight: 700; margin: 0 0 12px;">Issuance Slips History</h2>
+<div class="yk-surface">
+    <div class="yk-table-wrap">
+        <table class="yk-table">
+            <thead>
+                <tr>
+                    <th>IS No.</th>
+                    <th>RF No.</th>
+                    <th>Issued To</th>
+                    <th>Issued By</th>
+                    <th>Date Issued</th>
+                    <th>Status</th>
+                    <th class="yk-text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!slips.Any())
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 32px 20px; color: #5c6270;">
+                            No Issuance Slips created yet.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var slip in slips)
+                    {
+                        <tr>
+                            <td class="yk-mono" style="font-weight: 600;">@slip.IsNumber</td>
+                            <td class="yk-mono">RF-@slip.RequisitionId.ToString("D4")</td>
+                            <td style="font-weight: 600;">@slip.IssuedTo</td>
+                            <td>@slip.IssuedBy</td>
+                            <td class="yk-mono">@slip.DateIssued.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (slip.Status == "Acknowledged")
+                                {
+                                    <span style="color: #15803d; font-weight: 700;">Acknowledged</span>
+                                }
+                                else
+                                {
+                                    <span style="color: #b45309; font-weight: 700;">Prepared</span>
+                                }
+                            </td>
+                            <td class="yk-text-right">
+                                <a href="@Url.Action("IssuanceDetails", "Delivery", new { id = slip.Id })" class="yk-link">
+                                    @(slip.Status == "Prepared" ? "Acknowledge / View" : "View Slip")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

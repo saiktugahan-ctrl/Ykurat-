@@ -1,0 +1,123 @@
+﻿@model YkuratSystem.Models.DeliveryReceiveVM
+@{
+    ViewBag.Title = "Receive Delivery";
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Record Delivery Receipt (DR)</h1>
+        <p class="yk-page-subtitle">
+            Purchase Order <span class="yk-mono">@Model.PoNumber</span> · Supplier: <strong>@Model.SupplierName</strong>
+        </p>
+    </div>
+    <a href="@Url.Action("Index", "Delivery")" class="yk-btn yk-btn-secondary">Back to Deliveries</a>
+</div>
+
+<div class="yk-surface yk-surface-pad">
+    @using (Html.BeginForm("Receive", "Delivery", FormMethod.Post, new { id = "receiveForm" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.PurchaseOrderId)
+        @Html.ValidationSummary(false, "", new { @class = "yk-alert yk-alert-danger" })
+
+        <div class="yk-grid-2">
+            <div>
+                @Html.LabelFor(m => m.ReceivedBy, "Received & Inspected By", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.ReceivedBy, new { @class = "yk-input", placeholder = "e.g. Jerz Layson / Shop Staff" })
+                @Html.ValidationMessageFor(m => m.ReceivedBy, "", new { @class = "text-danger small" })
+            </div>
+            <div>
+                @Html.LabelFor(m => m.Remarks, "Overall Delivery Remarks (Optional)", new { @class = "yk-label" })
+                @Html.TextBoxFor(m => m.Remarks, new { @class = "yk-input", placeholder = "e.g. Complete delivery in good condition" })
+            </div>
+        </div>
+
+        <div class="yk-divider"></div>
+
+        <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 700;">Delivery Inspection Items</h2>
+        <p style="margin: 0 0 14px; font-size: 12.5px; color: #5c6270;">
+            Accepted + Rejected must always equal Delivered. Accepted units are added to Inventory On Hand immediately.
+        </p>
+
+        <div class="yk-surface">
+            <div class="yk-table-wrap">
+                <table class="yk-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th style="width: 11%;">Ordered</th>
+                            <th style="width: 14%;">Delivered</th>
+                            <th style="width: 14%;">Accepted</th>
+                            <th style="width: 14%;">Rejected</th>
+                            <th style="width: 24%;">Line Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Lines.Count; i++)
+                        {
+                            <tr class="dr-line-row">
+                                <td>
+                                    @Html.HiddenFor(m => m.Lines[i].ItemId)
+                                    <div style="font-weight: 600;">@Model.Lines[i].ItemName</div>
+                                    <div style="font-size: 12px; color: #5c6270;">@Model.Lines[i].ItemType</div>
+                                </td>
+                                <td class="yk-mono" style="font-weight: 600;">@Model.Lines[i].OrderedQuantity</td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.Lines[i].QuantityDelivered, new { @class = "yk-input yk-mono qty-delivered", type = "number", min = "0" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.Lines[i].QuantityAccepted, new { @class = "yk-input yk-mono qty-accepted", type = "number", min = "0" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.Lines[i].QuantityRejected, new { @class = "yk-input yk-mono qty-rejected", type = "number", min = "0", @readonly = "readonly", style = "background: #f8fafc;" })
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.Lines[i].Remarks, new { @class = "yk-input", placeholder = "Damaged / wrong spec..." })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;">
+            <a href="@Url.Action("Index", "Delivery")" class="yk-btn yk-btn-secondary">Cancel</a>
+            <button type="submit" class="yk-btn yk-btn-primary">Save Delivery Receipt &amp; Update Stock</button>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+    (function () {
+        var rows = document.querySelectorAll('.dr-line-row');
+        rows.forEach(function (row) {
+            var delInput = row.querySelector('.qty-delivered');
+            var accInput = row.querySelector('.qty-accepted');
+            var rejInput = row.querySelector('.qty-rejected');
+
+            function syncRow(source) {
+                var delivered = parseInt(delInput.value, 10) || 0;
+                if (delivered < 0) delivered = 0;
+                var accepted = parseInt(accInput.value, 10) || 0;
+                if (accepted < 0) accepted = 0;
+
+                if (source === 'delivered' && accepted > delivered) {
+                    accepted = delivered;
+                    accInput.value = accepted;
+                }
+                if (source === 'accepted' && accepted > delivered) {
+                    accepted = delivered;
+                    accInput.value = accepted;
+                }
+
+                rejInput.value = Math.max(0, delivered - accepted);
+            }
+
+            delInput.addEventListener('input', function () { syncRow('delivered'); });
+            accInput.addEventListener('input', function () { syncRow('accepted'); });
+        });
+    })();
+    </script>
+}

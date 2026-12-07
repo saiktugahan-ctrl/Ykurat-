@@ -129,6 +129,7 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\DeliveryController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\InventoryController.cs" />
@@ -139,6 +140,7 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\AuthHelper.cs" />
     <Compile Include="Models\BudgetSetting.cs">
       <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
@@ -179,6 +181,9 @@
       <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\SupplierQuotation.cs">
+      <DependentUpon>YkuratModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\User.cs">
       <DependentUpon>YkuratModel.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\YkuratModel.Context.cs">
@@ -294,6 +299,8 @@
     <Content Include="Views\Delivery\Issuances.cshtml" />
     <Content Include="Views\Delivery\CreateIssuance.cshtml" />
     <Content Include="Views\Delivery\IssuanceDetails.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Users.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -150,6 +150,18 @@
           <Property Name="Address" Type="nvarchar" MaxLength="200" />
           <Property Name="IsActive" Type="bit" Nullable="false" />
         </EntityType>
+        <EntityType Name="Users">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Username" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="PasswordHash" Type="nvarchar" MaxLength="256" Nullable="false" />
+          <Property Name="Role" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+        </EntityType>
         <Association Name="FK__DeliveryR__Deliv__17036CC0">
           <End Role="DeliveryReceipts" Type="Self.DeliveryReceipts" Multiplicity="1" />
           <End Role="DeliveryReceiptItems" Type="Self.DeliveryReceiptItems" Multiplicity="*" />
@@ -356,6 +368,7 @@
           <EntitySet Name="Requisitions" EntityType="Self.Requisitions" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="SupplierQuotations" EntityType="Self.SupplierQuotations" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Suppliers" EntityType="Self.Suppliers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK__DeliveryR__Deliv__17036CC0" Association="Self.FK__DeliveryR__Deliv__17036CC0">
             <End Role="DeliveryReceipts" EntitySet="DeliveryReceipts" />
             <End Role="DeliveryReceiptItems" EntitySet="DeliveryReceiptItems" />
@@ -570,6 +583,7 @@
             <End Role="Requisition" EntitySet="Requisitions" />
             <End Role="IssuanceSlip" EntitySet="IssuanceSlips" />
           </AssociationSet>
+          <EntitySet Name="Users" EntityType="YkuratDBModel.User" />
         </EntityContainer>
         <EntityType Name="ReplenishmentForm">
           <Key>
@@ -873,6 +887,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FullName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Username" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PasswordHash" Type="String" Nullable="false" MaxLength="256" FixedLength="false" Unicode="true" />
+          <Property Name="Role" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+        </EntityType>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1033,6 +1059,19 @@
                 <ScalarProperty Name="IssuedTo" ColumnName="IssuedTo" />
                 <ScalarProperty Name="RequisitionId" ColumnName="RequisitionId" />
                 <ScalarProperty Name="IsNumber" ColumnName="IsNumber" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Users">
+            <EntityTypeMapping TypeName="YkuratDBModel.User">
+              <MappingFragment StoreEntitySet="Users">
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Role" ColumnName="Role" />
+                <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
               </MappingFragment>
             </EntityTypeMapping>

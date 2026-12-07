@@ -15,6 +15,12 @@
     @{
         var currentController = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
         var currentAction = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+        var currentUserName = (Session["FullName"] ?? "Guest").ToString();
+        var currentUserRole = (Session["Role"] ?? "").ToString();
+        bool isOwner = string.Equals(currentUserRole, "Owner", StringComparison.OrdinalIgnoreCase);
+        bool isMechanic = string.Equals(currentUserRole, "Mechanic", StringComparison.OrdinalIgnoreCase);
+        bool isInventory = string.Equals(currentUserRole, "Inventory", StringComparison.OrdinalIgnoreCase);
+        bool isPurchasing = string.Equals(currentUserRole, "Purchasing", StringComparison.OrdinalIgnoreCase);
     }
 
     <div id="ykShell" class="yk-shell">
@@ -49,128 +55,171 @@
                     <span>Overview</span>
                 </a>
 
-                <div class="yk-side-section">01 · Requisition</div>
-                <a href="@Url.Action("Index", "Requisitions", new { area = "" })"
-                   class="yk-side-link @(currentController == "Requisitions" && currentAction != "Create" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                        <rect x="9" y="3" width="6" height="4" rx="1" />
-                        <path d="M9 12h6" />
-                        <path d="M9 16h4" />
-                    </svg>
-                    <span>Requisitions</span>
-                </a>
-                <a href="@Url.Action("Create", "Requisitions", new { area = "" })"
-                   class="yk-side-link @(currentController == "Requisitions" && currentAction == "Create" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <path d="M14 2v6h6" />
-                        <path d="M12 18v-6" />
-                        <path d="M9 15h6" />
-                    </svg>
-                    <span>New Requisition</span>
-                </a>
+                @if (isOwner || isMechanic)
+                {
+                    <div class="yk-side-section">01 · Requisition</div>
+                    <a href="@Url.Action("Index", "Requisitions", new { area = "" })"
+                       class="yk-side-link @(currentController == "Requisitions" && currentAction != "Create" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                            <rect x="9" y="3" width="6" height="4" rx="1" />
+                            <path d="M9 12h6" />
+                            <path d="M9 16h4" />
+                        </svg>
+                        <span>Requisitions</span>
+                    </a>
+                    if (isMechanic)
+                    {
+                        <a href="@Url.Action("Create", "Requisitions", new { area = "" })"
+                           class="yk-side-link @(currentController == "Requisitions" && currentAction == "Create" ? "is-active" : "")">
+                            <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <path d="M14 2v6h6" />
+                                <path d="M12 18v-6" />
+                                <path d="M9 15h6" />
+                            </svg>
+                            <span>New Requisition</span>
+                        </a>
+                    }
+                }
 
-                <div class="yk-side-section">02 · Inventory</div>
-                <a href="@Url.Action("Index", "Inventory", new { area = "" })"
-                   class="yk-side-link @(currentController == "Inventory" && currentAction != "Replenishments" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m9 11 3 3L22 4" />
-                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                    </svg>
-                    <span>Approved Requests</span>
-                </a>
-                <a href="@Url.Action("Index", "Items", new { area = "" })"
-                   class="yk-side-link @(currentController == "Items" && currentAction != "Create" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                        <path d="m3.3 7 8.7 5 8.7-5" />
-                        <path d="M12 22V12" />
-                    </svg>
-                    <span>Inventory Items</span>
-                </a>
-                <a href="@Url.Action("Create", "Items", new { area = "" })"
-                   class="yk-side-link @(currentController == "Items" && currentAction == "Create" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 8v8" />
-                        <path d="M8 12h8" />
-                    </svg>
-                    <span>Add Item</span>
-                </a>
-                <a href="@Url.Action("Replenishments", "Inventory", new { area = "" })"
-                   class="yk-side-link @(currentController == "Inventory" && currentAction == "Replenishments" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-                        <line x1="12" x2="12" y1="9" y2="13" />
-                        <line x1="12" x2="12.01" y1="17" y2="17" />
-                    </svg>
-                    <span>Replenishment Form</span>
-                </a>
+                @if (isOwner || isInventory)
+                {
+                    <div class="yk-side-section">02 · Inventory</div>
+                    <a href="@Url.Action("Index", "Inventory", new { area = "" })"
+                       class="yk-side-link @(currentController == "Inventory" && currentAction != "Replenishments" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 11 3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                        <span>Approved Requests</span>
+                    </a>
+                    <a href="@Url.Action("Index", "Items", new { area = "" })"
+                       class="yk-side-link @(currentController == "Items" && currentAction != "Create" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                            <path d="m3.3 7 8.7 5 8.7-5" />
+                            <path d="M12 22V12" />
+                        </svg>
+                        <span>Inventory Items</span>
+                    </a>
+                    <a href="@Url.Action("Create", "Items", new { area = "" })"
+                       class="yk-side-link @(currentController == "Items" && currentAction == "Create" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 8v8" />
+                            <path d="M8 12h8" />
+                        </svg>
+                        <span>Add Item</span>
+                    </a>
+                    <a href="@Url.Action("Replenishments", "Inventory", new { area = "" })"
+                       class="yk-side-link @(currentController == "Inventory" && currentAction == "Replenishments" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                            <line x1="12" x2="12" y1="9" y2="13" />
+                            <line x1="12" x2="12.01" y1="17" y2="17" />
+                        </svg>
+                        <span>Replenishment Form</span>
+                    </a>
+                }
 
-                <div class="yk-side-section">03 · Purchasing</div>
-                <a href="@Url.Action("Index", "Purchasing", new { area = "" })"
-                   class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Index" || currentAction == "Quote") ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="8" cy="21" r="1" />
-                        <circle cx="19" cy="21" r="1" />
-                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                    </svg>
-                    <span>Quotations (RepF)</span>
-                </a>
-                <a href="@Url.Action("Orders", "Purchasing", new { area = "" })"
-                   class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Orders" || currentAction == "OrderDetails") ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <path d="M14 2v6h6" />
-                        <path d="M8 13h8" />
-                        <path d="M8 17h5" />
-                    </svg>
-                    <span>Purchase Orders</span>
-                </a>
-                <a href="@Url.Action("Suppliers", "Purchasing", new { area = "" })"
-                   class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Suppliers" || currentAction == "SupplierCreate" || currentAction == "SupplierEdit") ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 21h18" />
-                        <path d="M5 21V7l8-4v18" />
-                        <path d="M19 21V11l-6-4" />
-                    </svg>
-                    <span>Suppliers</span>
-                </a>
-                <a href="@Url.Action("Budget", "Purchasing", new { area = "" })"
-                   class="yk-side-link @(currentController == "Purchasing" && currentAction == "Budget" ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect width="20" height="14" x="2" y="5" rx="2" />
-                        <line x1="2" x2="22" y1="10" y2="10" />
-                    </svg>
-                    <span>Monthly Budget</span>
-                </a>
+                @if (isOwner || isPurchasing)
+                {
+                    <div class="yk-side-section">03 · Purchasing</div>
+                    <a href="@Url.Action("Index", "Purchasing", new { area = "" })"
+                       class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Index" || currentAction == "Quote") ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="8" cy="21" r="1" />
+                            <circle cx="19" cy="21" r="1" />
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                        </svg>
+                        <span>Quotations (RepF)</span>
+                    </a>
+                    <a href="@Url.Action("Orders", "Purchasing", new { area = "" })"
+                       class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Orders" || currentAction == "OrderDetails") ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <path d="M14 2v6h6" />
+                            <path d="M8 13h8" />
+                            <path d="M8 17h5" />
+                        </svg>
+                        <span>Purchase Orders</span>
+                    </a>
+                    <a href="@Url.Action("Suppliers", "Purchasing", new { area = "" })"
+                       class="yk-side-link @(currentController == "Purchasing" && (currentAction == "Suppliers" || currentAction == "SupplierCreate" || currentAction == "SupplierEdit") ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 21h18" />
+                            <path d="M5 21V7l8-4v18" />
+                            <path d="M19 21V11l-6-4" />
+                        </svg>
+                        <span>Suppliers</span>
+                    </a>
+                    <a href="@Url.Action("Budget", "Purchasing", new { area = "" })"
+                       class="yk-side-link @(currentController == "Purchasing" && currentAction == "Budget" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="20" height="14" x="2" y="5" rx="2" />
+                            <line x1="2" x2="22" y1="10" y2="10" />
+                        </svg>
+                        <span>Monthly Budget</span>
+                    </a>
+                }
 
-                <div class="yk-side-section">04 · Delivery &amp; Issuance</div>
-                <a href="@Url.Action("Index", "Delivery", new { area = "" })"
-                   class="yk-side-link @(currentController == "Delivery" && (currentAction == "Index" || currentAction == "Receive" || currentAction == "ReceiptDetails") ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-                        <path d="M15 18H9" />
-                        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-                        <circle cx="17" cy="18" r="2" />
-                        <circle cx="7" cy="18" r="2" />
-                    </svg>
-                    <span>Delivery Receipts (DR)</span>
-                </a>
-                <a href="@Url.Action("Issuances", "Delivery", new { area = "" })"
-                   class="yk-side-link @(currentController == "Delivery" && (currentAction == "Issuances" || currentAction == "CreateIssuance" || currentAction == "IssuanceDetails") ? "is-active" : "")">
-                    <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 11l3 3L22 4" />
-                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                    </svg>
-                    <span>Issuance Slips (IS/AR)</span>
-                </a>
+                @if (isOwner || isInventory || isMechanic)
+                {
+                    <div class="yk-side-section">04 · Delivery &amp; Issuance</div>
+                    if (isOwner || isInventory)
+                    {
+                        <a href="@Url.Action("Index", "Delivery", new { area = "" })"
+                           class="yk-side-link @(currentController == "Delivery" && (currentAction == "Index" || currentAction == "Receive" || currentAction == "ReceiptDetails") ? "is-active" : "")">
+                            <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                                <path d="M15 18H9" />
+                                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                                <circle cx="17" cy="18" r="2" />
+                                <circle cx="7" cy="18" r="2" />
+                            </svg>
+                            <span>Delivery Receipts (DR)</span>
+                        </a>
+                    }
+                    <a href="@Url.Action("Issuances", "Delivery", new { area = "" })"
+                       class="yk-side-link @(currentController == "Delivery" && (currentAction == "Issuances" || currentAction == "CreateIssuance" || currentAction == "IssuanceDetails") ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                        <span>Issuance Slips (IS/AR)</span>
+                    </a>
+                }
+
+                @if (isOwner)
+                {
+                    <div class="yk-side-section">Administration</div>
+                    <a href="@Url.Action("Users", "Account", new { area = "" })"
+                       class="yk-side-link @(currentController == "Account" && currentAction == "Users" ? "is-active" : "")">
+                        <svg class="yk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <span>Staff Accounts</span>
+                    </a>
+                }
             </nav>
 
             <div class="yk-sidebar-footer">
-                <div class="yk-sidebar-owner">Jerz Layson · Owner</div>
-                <div class="yk-sidebar-loc">Abuno, Pajac, Lapu-Lapu City</div>
+                <div class="yk-sidebar-owner">@currentUserName · @currentUserRole</div>
+                <div class="yk-sidebar-loc" style="margin-bottom: 10px;">Abuno, Pajac, Lapu-Lapu City</div>
+                @if (Session["UserId"] != null)
+                {
+                    using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(200,16,46,0.16); color: #fecdd3; font-size: 12px; font-weight: 600; cursor: pointer;">
+                            Sign Out
+                        </button>
+                    }
+                }
             </div>
         </aside>
 
@@ -192,6 +241,23 @@
                         <strong class="yk-bc-current">@ViewBag.Title</strong>
                     </nav>
                 </div>
+
+                @if (Session["UserId"] != null)
+                {
+                    <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                        <span style="font-size: 13px; color: #334155; white-space: nowrap;">
+                            <strong>@currentUserName</strong>
+                            <span style="color: #64748b;"> · @currentUserRole</span>
+                        </span>
+                        @using (Html.BeginForm("Logout", "Account", new { area = "" }, FormMethod.Post, new { style = "margin: 0;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="yk-btn yk-btn-secondary yk-btn-sm" style="white-space: nowrap;">
+                                Sign Out
+                            </button>
+                        }
+                    </div>
+                }
             </header>
 
             <main class="yk-container yk-main">

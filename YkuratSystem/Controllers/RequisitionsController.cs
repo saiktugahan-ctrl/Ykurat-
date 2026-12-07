@@ -10,6 +10,7 @@ using YkuratSystem.Models;
 
 namespace YkuratSystem.Controllers
 {
+    [RequireRole("Owner", "Mechanic")]
     public class RequisitionsController : Controller
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();
@@ -17,7 +18,16 @@ namespace YkuratSystem.Controllers
         // GET: Requisitions
         public ActionResult Index()
         {
-            return View(db.Requisitions.OrderByDescending(r => r.DateRequested).ToList());
+            var query = db.Requisitions.AsQueryable();
+
+            // Mechanics see their own requisitions; Owner sees all
+            if (AuthSession.IsRole(Session, "Mechanic"))
+            {
+                var myName = AuthSession.FullName(Session);
+                query = query.Where(r => r.RequesterName == myName);
+            }
+
+            return View(query.OrderByDescending(r => r.DateRequested).ToList());
         }
 
         // GET: Requisitions/Details/5
@@ -35,24 +45,30 @@ namespace YkuratSystem.Controllers
             return View(requisition);
         }
 
-        // GET: Requisitions/Create
+        // GET: Requisitions/Create (Mechanic only)
+        [RequireRole("Mechanic")]
         public ActionResult Create()
         {
             ViewBag.Items = db.Items.OrderBy(i => i.Name).ToList();
             var model = new RequisitionFormVM
             {
+                RequesterName = AuthSession.FullName(Session),
                 DateNeeded = DateTime.Today.AddDays(1),
                 Lines = new List<RequisitionLineVM> { new RequisitionLineVM { Quantity = 1 } }
             };
             return View(model);
         }
 
-        // POST: Requisitions/Create
+        // POST: Requisitions/Create (Mechanic only — RequesterName locked server-side)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Mechanic")]
         public ActionResult Create(RequisitionFormVM model)
         {
-            // keep only the lines that have an item and a quantity above 0
+            var verifiedName = AuthSession.FullName(Session);
+            model.RequesterName = verifiedName;
+            ModelState.Remove("RequesterName");
+
             var lines = (model.Lines ?? new List<RequisitionLineVM>())
                         .Where(l => l.ItemId > 0 && l.Quantity > 0).ToList();
 
@@ -66,7 +82,7 @@ namespace YkuratSystem.Controllers
             {
                 var req = new Requisition
                 {
-                    RequesterName = model.RequesterName,
+                    RequesterName = verifiedName,
                     Purpose = model.Purpose,
                     DateRequested = DateTime.Now,
                     DateNeeded = model.DateNeeded,
@@ -85,6 +101,7 @@ namespace YkuratSystem.Controllers
 
                 db.Requisitions.Add(req);
                 db.SaveChanges();
+                TempData["Success"] = "Requisition RF-" + req.Id.ToString("D4") + " submitted for Owner approval.";
                 return RedirectToAction("Index");
             }
 
@@ -92,27 +109,29 @@ namespace YkuratSystem.Controllers
             return View(model);
         }
 
-        // POST: Requisitions/Approve/5
+        // POST: Requisitions/Approve/5 (Owner ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Owner")]
         public ActionResult Approve(int id)
         {
             var req = db.Requisitions.Find(id);
             if (req == null) return HttpNotFound();
 
-            // only a Submitted request can be approved
             if (req.Status == "Submitted")
             {
                 req.Status = "Approved";
                 req.RejectReason = null;
                 db.SaveChanges();
+                TempData["Success"] = "Requisition RF-" + req.Id.ToString("D4") + " approved.";
             }
             return RedirectToAction("Details", new { id = id });
         }
 
-        // POST: Requisitions/Reject/5
+        // POST: Requisitions/Reject/5 (Owner ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Owner")]
         public ActionResult Reject(int id, string reason)
         {
             var req = db.Requisitions.Find(id);
@@ -120,45 +139,47 @@ namespace YkuratSystem.Controllers
 
             if (string.IsNullOrWhiteSpace(reason))
             {
-                TempData["Error"] = "Please write a reason for rejecting.";
+                TempData["Error"] = "Please write a reason for returning this requisition.";
                 return RedirectToAction("Details", new { id = id });
             }
 
-            // only a Submitted request can be rejected
             if (req.Status == "Submitted")
             {
                 req.Status = "Returned";
-                req.RejectReason = reason;
+                req.RejectReason = reason.Trim();
                 db.SaveChanges();
+                TempData["Success"] = "Requisition RF-" + req.Id.ToString("D4") + " returned for revision.";
             }
             return RedirectToAction("Details", new { id = id });
         }
-        // POST: Requisitions/Cancel/5
+
+        // POST: Requisitions/Cancel/5 (Mechanic only)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Mechanic")]
         public ActionResult Cancel(int id)
         {
             var req = db.Requisitions.Find(id);
             if (req == null) return HttpNotFound();
 
-            // only a Returned request can be cancelled
-            if (req.Status == "Returned")
+            if (req.Status == "Returned" && req.RequesterName == AuthSession.FullName(Session))
             {
                 req.Status = "Cancelled";
                 db.SaveChanges();
+                TempData["Success"] = "Requisition RF-" + req.Id.ToString("D4") + " cancelled.";
             }
             return RedirectToAction("Details", new { id = id });
         }
 
-        // GET: Requisitions/Revise/5
+        // GET: Requisitions/Revise/5 (Mechanic only)
+        [RequireRole("Mechanic")]
         public ActionResult Revise(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             var req = db.Requisitions.Find(id);
             if (req == null) return HttpNotFound();
 
-            // only a Returned request can be revised
-            if (req.Status != "Returned")
+            if (req.Status != "Returned" || req.RequesterName != AuthSession.FullName(Session))
                 return RedirectToAction("Details", new { id = id });
 
             var model = new RequisitionFormVM
@@ -177,16 +198,20 @@ namespace YkuratSystem.Controllers
             return View(model);
         }
 
-        // POST: Requisitions/Revise/5
+        // POST: Requisitions/Revise/5 (Mechanic only)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Mechanic")]
         public ActionResult Revise(int id, RequisitionFormVM model)
         {
             var req = db.Requisitions.Find(id);
             if (req == null) return HttpNotFound();
 
-            if (req.Status != "Returned")
+            if (req.Status != "Returned" || req.RequesterName != AuthSession.FullName(Session))
                 return RedirectToAction("Details", new { id = id });
+
+            model.RequesterName = req.RequesterName;
+            ModelState.Remove("RequesterName");
 
             var lines = (model.Lines ?? new List<RequisitionLineVM>())
                         .Where(l => l.ItemId > 0 && l.Quantity > 0).ToList();
@@ -199,11 +224,9 @@ namespace YkuratSystem.Controllers
 
             if (ModelState.IsValid)
             {
-                req.RequesterName = model.RequesterName;
                 req.Purpose = model.Purpose;
                 req.DateNeeded = model.DateNeeded;
 
-                // replace the old item lines with the new ones
                 db.RequisitionItems.RemoveRange(req.RequisitionItems.ToList());
                 foreach (var l in lines)
                 {
@@ -215,11 +238,11 @@ namespace YkuratSystem.Controllers
                     });
                 }
 
-                // back to the owner for a new decision
                 req.Status = "Submitted";
                 req.RejectReason = null;
 
                 db.SaveChanges();
+                TempData["Success"] = "Requisition RF-" + req.Id.ToString("D4") + " revised and resubmitted.";
                 return RedirectToAction("Details", new { id = id });
             }
 
@@ -229,7 +252,8 @@ namespace YkuratSystem.Controllers
             return View(model);
         }
 
-        // GET: Requisitions/Edit/5
+        // GET: Requisitions/Edit/5 (Owner only)
+        [RequireRole("Owner")]
         public ActionResult Edit(int? id)
         {
             if (id == null)
@@ -244,9 +268,10 @@ namespace YkuratSystem.Controllers
             return View(requisition);
         }
 
-        // POST: Requisitions/Edit/5
+        // POST: Requisitions/Edit/5 (Owner only)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Owner")]
         public ActionResult Edit([Bind(Include = "Id,RequesterName,Purpose,DateRequested,DateNeeded,Status,RejectReason")] Requisition requisition)
         {
             if (ModelState.IsValid)
@@ -258,7 +283,8 @@ namespace YkuratSystem.Controllers
             return View(requisition);
         }
 
-        // GET: Requisitions/Delete/5
+        // GET: Requisitions/Delete/5 (Owner only)
+        [RequireRole("Owner")]
         public ActionResult Delete(int? id)
         {
             if (id == null)
@@ -273,9 +299,10 @@ namespace YkuratSystem.Controllers
             return View(requisition);
         }
 
-        // POST: Requisitions/Delete/5
+        // POST: Requisitions/Delete/5 (Owner only)
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [RequireRole("Owner")]
         public ActionResult DeleteConfirmed(int id)
         {
             Requisition requisition = db.Requisitions.Find(id);

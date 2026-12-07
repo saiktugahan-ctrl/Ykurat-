@@ -38,5 +38,6 @@ namespace YkuratSystem.Models
         public virtual DbSet<DeliveryReceipt> DeliveryReceipts { get; set; }
         public virtual DbSet<IssuanceSlipItem> IssuanceSlipItems { get; set; }
         public virtual DbSet<IssuanceSlip> IssuanceSlips { get; set; }
+        public virtual DbSet<User> Users { get; set; }
     }
 }

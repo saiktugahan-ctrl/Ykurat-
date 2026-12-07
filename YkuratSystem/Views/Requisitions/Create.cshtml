@@ -1,6 +1,8 @@
 ﻿@model YkuratSystem.Models.RequisitionFormVM
 @{
     ViewBag.Title = "New Requisition";
+    var verifiedName = (Session["FullName"] as string) ?? (Model != null ? Model.RequesterName : "") ?? "";
+    var verifiedRole = (Session["Role"] as string) ?? "Staff";
     var items = ViewBag.Items as List<YkuratSystem.Models.Item> ?? new List<YkuratSystem.Models.Item>();
     var lines = (Model != null && Model.Lines != null && Model.Lines.Count > 0)
         ? Model.Lines
@@ -25,9 +27,16 @@
 
         <div class="yk-grid-2">
             <div>
-                @Html.LabelFor(m => m.RequesterName, "Your Name (Staff / Mechanic)", new { @class = "yk-label" })
-                @Html.TextBoxFor(m => m.RequesterName, new { @class = "yk-input", placeholder = "e.g. Carlo Mendoza" })
-                @Html.ValidationMessageFor(m => m.RequesterName, "", new { @class = "text-danger small" })
+                <label class="yk-label">Requested By (Verified Account)</label>
+                @Html.Hidden("RequesterName", verifiedName)
+                <input type="text"
+                       class="yk-input"
+                       value="@verifiedName (@verifiedRole)"
+                       readonly="readonly"
+                       style="background: #f3f4f6; color: #374151; font-weight: 600; cursor: not-allowed;" />
+                <div style="font-size: 11px; color: #5c6270; margin-top: 4px;">
+                    Auto-filled and locked from your logged-in account.
+                </div>
             </div>
 
             <div>

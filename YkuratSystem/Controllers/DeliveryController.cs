@@ -8,6 +8,7 @@ using YkuratSystem.Models;
 
 namespace YkuratSystem.Controllers
 {
+    [RequireRole("Owner", "Inventory")]
     public class DeliveryController : Controller
     {
         private readonly YkuratDBEntities1 db = new YkuratDBEntities1();
@@ -63,6 +64,7 @@ namespace YkuratSystem.Controllers
                 PurchaseOrderId = po.Id,
                 PoNumber = po.PoNumber,
                 SupplierName = po.Supplier != null ? po.Supplier.Name : "Supplier #" + po.SupplierId,
+                ReceivedBy = AuthSession.FullName(Session),
                 Lines = po.PurchaseOrderItems.Select(poi => new DeliveryReceiveLineVM
                 {
                     ItemId = poi.ItemId,
@@ -256,32 +258,45 @@ namespace YkuratSystem.Controllers
         }
 
         // GET: Delivery/Issuances  (Ready-to-issue Requisitions + Issuance Slips IS/AR)
+        [OverrideActionFilters]
+        [RequireRole("Owner", "Inventory", "Mechanic")]
         public ActionResult Issuances()
         {
-            var existingSlipReqIds = db.IssuanceSlips
-                .Select(s => s.RequisitionId)
-                .ToList();
+            bool isMechanic = AuthSession.IsRole(Session, "Mechanic");
+            var myName = AuthSession.FullName(Session);
 
-            var approvedCandidates = db.Requisitions
-                .Include(r => r.RequisitionItems.Select(ri => ri.Item))
-                .Where(r => r.Status == "Approved" && !existingSlipReqIds.Contains(r.Id))
-                .OrderBy(r => r.DateNeeded)
-                .ToList();
+            var readyToIssue = new List<Requisition>();
+            if (!isMechanic)
+            {
+                var existingSlipReqIds = db.IssuanceSlips
+                    .Select(s => s.RequisitionId)
+                    .ToList();
 
-            var readyToIssue = approvedCandidates
-                .Where(r => r.RequisitionItems.Any() && r.RequisitionItems.All(l => l.QuantityReserved >= l.Quantity))
-                .ToList();
+                var approvedCandidates = db.Requisitions
+                    .Include(r => r.RequisitionItems.Select(ri => ri.Item))
+                    .Where(r => r.Status == "Approved" && !existingSlipReqIds.Contains(r.Id))
+                    .OrderBy(r => r.DateNeeded)
+                    .ToList();
 
-            var slips = db.IssuanceSlips
+                readyToIssue = approvedCandidates
+                    .Where(r => r.RequisitionItems.Any() && r.RequisitionItems.All(l => l.QuantityReserved >= l.Quantity))
+                    .ToList();
+            }
+
+            var slipsQuery = db.IssuanceSlips
                 .Include(s => s.Requisition)
                 .Include(s => s.IssuanceSlipItems.Select(i => i.Item))
-                .OrderByDescending(s => s.DateIssued)
-                .ToList();
+                .AsQueryable();
+
+            if (isMechanic)
+            {
+                slipsQuery = slipsQuery.Where(s => s.IssuedTo == myName);
+            }
 
             var vm = new IssuanceIndexVM
             {
                 ReadyRequisitions = readyToIssue,
-                IssuanceSlips = slips
+                IssuanceSlips = slipsQuery.OrderByDescending(s => s.DateIssued).ToList()
             };
 
             return View(vm);
@@ -323,7 +338,8 @@ namespace YkuratSystem.Controllers
                 RequisitionId = req.Id,
                 RequesterName = req.RequesterName,
                 Purpose = req.Purpose,
-                IssuedTo = req.RequesterName
+                IssuedTo = req.RequesterName,
+                IssuedBy = AuthSession.FullName(Session)
             };
 
             return View(vm);
@@ -408,6 +424,8 @@ namespace YkuratSystem.Controllers
         }
 
         // GET: Delivery/IssuanceDetails/5
+        [OverrideActionFilters]
+        [RequireRole("Owner", "Inventory", "Mechanic")]
         public ActionResult IssuanceDetails(int? id)
         {
             if (id == null)
@@ -431,6 +449,8 @@ namespace YkuratSystem.Controllers
         // POST: Delivery/Acknowledge/5  (Acknowledgment Receipt sign-off -> deducts stock & closes RF + RepF)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [OverrideActionFilters]
+        [RequireRole("Owner", "Inventory", "Mechanic")]
         public ActionResult Acknowledge(int id, string acknowledgedBy)
         {
             var slip = db.IssuanceSlips
@@ -448,7 +468,11 @@ namespace YkuratSystem.Controllers
                 return RedirectToAction("IssuanceDetails", new { id = slip.Id });
             }
 
-            if (string.IsNullOrWhiteSpace(acknowledgedBy))
+            var signer = AuthSession.IsRole(Session, "Mechanic")
+                ? AuthSession.FullName(Session)
+                : (acknowledgedBy ?? "").Trim();
+
+            if (string.IsNullOrWhiteSpace(signer))
             {
                 TempData["Error"] = "Please enter the name of the person acknowledging receipt.";
                 return RedirectToAction("IssuanceDetails", new { id = slip.Id });
@@ -467,7 +491,7 @@ namespace YkuratSystem.Controllers
                         return RedirectToAction("IssuanceDetails", new { id = slip.Id });
                     }
 
-                    slip.AcknowledgedBy = acknowledgedBy.Trim();
+                    slip.AcknowledgedBy = signer;
                     slip.DateAcknowledged = DateTime.Now;
                     slip.Status = "Acknowledged";
                     db.SaveChanges();

@@ -1,0 +1,100 @@
+﻿@model IEnumerable<YkuratSystem.Models.User>
+@{
+    ViewBag.Title = "Staff Accounts";
+    var users = Model != null ? Model.ToList() : new List<YkuratSystem.Models.User>();
+}
+
+<div class="yk-page-header">
+    <div>
+        <h1 class="yk-page-title">Staff Accounts &amp; Roles</h1>
+        <p class="yk-page-subtitle">
+            Register verified Ykurat Motorparts personnel. Each user's name and role are automatically stamped on requisitions and transactions.
+        </p>
+    </div>
+</div>
+
+<div class="yk-surface yk-surface-pad" style="margin-bottom: 20px;">
+    <h2 style="margin: 0 0 14px; font-size: 15px; font-weight: 700;">Register New Staff Account</h2>
+    @using (Html.BeginForm("CreateUser", "Account", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div class="yk-grid-4">
+            <div>
+                <label for="fullName" class="yk-label">Full Name</label>
+                <input type="text" id="fullName" name="fullName" class="yk-input" placeholder="e.g. Marco Reyes" required />
+            </div>
+            <div>
+                <label for="username" class="yk-label">Username</label>
+                <input type="text" id="username" name="username" class="yk-input yk-mono" placeholder="e.g. marco_mech" required />
+            </div>
+            <div>
+                <label for="password" class="yk-label">Initial Password</label>
+                <input type="password" id="password" name="password" class="yk-input" minlength="6" placeholder="Min. 6 characters" required />
+            </div>
+            <div>
+                <label for="role" class="yk-label">Assigned Role</label>
+                <select id="role" name="role" class="yk-input" required>
+                    <option value="Mechanic">Mechanic (Requester)</option>
+                    <option value="Inventory">Inventory &amp; Receiving Clerk</option>
+                    <option value="Purchasing">Purchasing Staff</option>
+                    <option value="Owner">Owner (Approver)</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="yk-btn yk-btn-primary">Create Account</button>
+        </div>
+    }
+</div>
+
+<div class="yk-surface">
+    <table class="yk-table">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th class="yk-text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in users)
+            {
+                <tr>
+                    <td style="font-weight: 600;">@u.FullName</td>
+                    <td class="yk-mono">@u.Username</td>
+                    <td>@u.Role</td>
+                    <td>
+                        @if (u.IsActive)
+                        {
+                            <span class="yk-status yk-status-approved">Active</span>
+                        }
+                        else
+                        {
+                            <span class="yk-status yk-status-cancelled">Inactive</span>
+                        }
+                    </td>
+                    <td class="yk-mono">@u.DateCreated.ToString("yyyy-MM-dd")</td>
+                    <td class="yk-text-right">
+                        @if (u.Id != Convert.ToInt32(Session["UserId"]))
+                        {
+                            using (Html.BeginForm("ToggleActive", "Account", new { id = u.Id }, FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="yk-btn yk-btn-secondary yk-btn-sm">
+                                    @(u.IsActive ? "Deactivate" : "Reactivate")
+                                </button>
+                            }
+                        }
+                        else
+                        {
+                            <span style="font-size: 12px; color: #5c6270;">Current session</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -10,6 +10,7 @@ using YkuratSystem.Models;
 
 namespace YkuratSystem.Controllers
 {
+    [RequireRole("Owner", "Inventory")]
     public class InventoryController : Controller
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();

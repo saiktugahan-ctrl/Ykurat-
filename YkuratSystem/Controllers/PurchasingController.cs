@@ -8,6 +8,7 @@ using YkuratSystem.ViewModels;
 
 namespace YkuratSystem.Controllers
 {
+    [RequireRole("Owner", "Purchasing")]
     public partial class PurchasingController : Controller
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();

@@ -18,6 +18,7 @@ namespace YkuratSystem.Controllers
             base.OnActionExecuting(filterContext);
         }
 
+        // GET: Purchasing/Budget (Owner & Purchasing can view)
         public ActionResult Budget()
         {
             var now = DateTime.Now;
@@ -55,7 +56,9 @@ namespace YkuratSystem.Controllers
             });
         }
 
+        // POST: Purchasing/BudgetSet (Owner ONLY sets the monthly budget)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Owner")]
         public ActionResult BudgetSet(decimal? amount, string note)
         {
             if (amount == null || amount <= 0 || amount > 100000000m)

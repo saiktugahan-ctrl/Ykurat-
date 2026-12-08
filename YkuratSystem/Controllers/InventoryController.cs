@@ -15,7 +15,7 @@ namespace YkuratSystem.Controllers
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();
 
-        // GET: Inventory  (list of approved requisitions waiting to be processed)
+        // GET: Inventory (Owner can view; Inventory can view & process)
         public ActionResult Index()
         {
             var approved = db.Requisitions
@@ -25,12 +25,12 @@ namespace YkuratSystem.Controllers
             return View(approved);
         }
 
-        // GET: Inventory/Details/5  (review one approved request)
+        // GET: Inventory/Details/5 (Owner can view; Inventory can view & process)
         public ActionResult Details(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
 
             var requisition = db.Requisitions.Find(id);
@@ -42,9 +42,10 @@ namespace YkuratSystem.Controllers
             return View(requisition);
         }
 
-        // POST: Inventory/Process/5
+        // POST: Inventory/Process/5 (Inventory ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Process(int id)
         {
             var requisition = db.Requisitions.Find(id);
@@ -119,7 +120,7 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Index");
         }
 
-        // GET: Inventory/Replenishments  (all Replenishment Forms)
+        // GET: Inventory/Replenishments (Owner & Inventory can view)
         public ActionResult Replenishments()
         {
             var repfs = db.ReplenishmentForms
@@ -130,9 +131,10 @@ namespace YkuratSystem.Controllers
             return View(repfs);
         }
 
-        // POST: Inventory/Receive  (simulates Delivery receiving items)
+        // POST: Inventory/Receive (Inventory ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Receive(int itemId, int quantity)
         {
             var service = new InventoryService(db);
@@ -151,9 +153,10 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Index", "Items");
         }
 
-        // POST: Inventory/Issue/5  (simulates issuing to the requester)
+        // POST: Inventory/Issue/5 (Inventory ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Issue(int id)
         {
             var service = new InventoryService(db);

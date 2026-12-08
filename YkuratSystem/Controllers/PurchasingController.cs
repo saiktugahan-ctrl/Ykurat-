@@ -15,7 +15,7 @@ namespace YkuratSystem.Controllers
 
         // ================= REPLENISHMENT REQUESTS =================
 
-        // Open Replenishment Forms from Inventory (connector A)
+        // Open Replenishment Forms from Inventory (Owner & Purchasing can view)
         public ActionResult Index()
         {
             var rows = db.ReplenishmentForms
@@ -41,6 +41,7 @@ namespace YkuratSystem.Controllers
 
         // ================= QUOTATIONS =================
 
+        // GET: Purchasing/Quote/5 (Owner & Purchasing can view)
         public ActionResult Quote(int id)
         {
             var vm = BuildQuoteVm(id);
@@ -48,7 +49,9 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
+        // POST: Purchasing/AddQuote (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult AddQuote(int id, int? supplierId, decimal? unitPrice, string specs, int? leadDays)
         {
             var repf = db.ReplenishmentForms.Find(id);
@@ -84,8 +87,9 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Quote", new { id = id });
         }
 
-        // Owner approves -> official Purchase Order (connector B to Delivery)
+        // POST: Purchasing/GeneratePO (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult GeneratePO(int id, int? quotationId, string paymentMethod)
         {
             var repf = db.ReplenishmentForms.Find(id);
@@ -108,7 +112,7 @@ namespace YkuratSystem.Controllers
                 var budget = GetBudget();
                 if (!budget.IsSet)
                 {
-                    TempData["Error"] = "No monthly budget is set yet. Set it in the Budget tab first.";
+                    TempData["Error"] = "No monthly budget is set yet. Ask the Owner to set it in the Budget tab first.";
                     return RedirectToAction("Quote", new { id = id });
                 }
                 if (orderTotal > budget.Remaining)
@@ -144,8 +148,9 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Quote", new { id = id });
         }
 
-        // Owner does not approve -> back to Requisition as "Returned" (connector C)
+        // POST: Purchasing/Reject (Purchasing ONLY — return over-budget/unfulfillable request)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult Reject(int id, string reason)
         {
             var repf = db.ReplenishmentForms.Find(id);
@@ -194,6 +199,7 @@ namespace YkuratSystem.Controllers
 
         // ================= PURCHASE ORDERS =================
 
+        // GET: Purchasing/Orders (Owner & Purchasing can view)
         public ActionResult Orders()
         {
             var rows = db.PurchaseOrders
@@ -219,7 +225,7 @@ namespace YkuratSystem.Controllers
             return View(rows);
         }
 
-        // The printable PO document
+        // GET: Purchasing/OrderDetails/5 (Owner & Purchasing can view/print)
         public ActionResult OrderDetails(int id)
         {
             var po = db.PurchaseOrders
@@ -259,12 +265,15 @@ namespace YkuratSystem.Controllers
 
         // Redirects safely to the real Delivery Receipt (DR) receiving flow so stock is never added twice.
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult MarkReceived(int id)
         {
             return RedirectToAction("Receive", "Delivery", new { id = id });
         }
 
+        // POST: Purchasing/CancelPO/5 (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult CancelPO(int id)
         {
             var po = db.PurchaseOrders.Find(id);
@@ -285,6 +294,7 @@ namespace YkuratSystem.Controllers
 
         // ================= SUPPLIERS =================
 
+        // GET: Purchasing/Suppliers (Owner & Purchasing can view)
         public ActionResult Suppliers()
         {
             var rows = db.Suppliers
@@ -304,12 +314,16 @@ namespace YkuratSystem.Controllers
             return View(rows);
         }
 
+        // GET: Purchasing/SupplierCreate (Purchasing ONLY)
+        [RequireRole("Purchasing")]
         public ActionResult SupplierCreate()
         {
             return View("SupplierForm", new SupplierForm { IsActive = true });
         }
 
+        // POST: Purchasing/SupplierCreate (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult SupplierCreate(SupplierForm model)
         {
             ValidateSupplier(model);
@@ -327,6 +341,8 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Suppliers");
         }
 
+        // GET: Purchasing/SupplierEdit/5 (Purchasing ONLY)
+        [RequireRole("Purchasing")]
         public ActionResult SupplierEdit(int id)
         {
             var s = db.Suppliers.Find(id);
@@ -341,7 +357,9 @@ namespace YkuratSystem.Controllers
             });
         }
 
+        // POST: Purchasing/SupplierEdit/5 (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult SupplierEdit(SupplierForm model)
         {
             var s = db.Suppliers.Find(model.Id);
@@ -359,8 +377,9 @@ namespace YkuratSystem.Controllers
             return RedirectToAction("Suppliers");
         }
 
-        // Suppliers are never deleted, only set active or inactive
+        // POST: Purchasing/SupplierToggle/5 (Purchasing ONLY)
         [HttpPost, ValidateAntiForgeryToken]
+        [RequireRole("Purchasing")]
         public ActionResult SupplierToggle(int id)
         {
             var s = db.Suppliers.Find(id);

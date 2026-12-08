@@ -13,7 +13,7 @@ namespace YkuratSystem.Controllers
     {
         private readonly YkuratDBEntities1 db = new YkuratDBEntities1();
 
-        // GET: Delivery  (Ordered Purchase Orders + Delivery Receipts history)
+        // GET: Delivery (Owner & Inventory can view)
         public ActionResult Index()
         {
             var vm = new DeliveryIndexVM
@@ -35,12 +35,13 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
-        // GET: Delivery/Receive/5  (Log Delivery Receipt for an Ordered PO)
+        // GET: Delivery/Receive/5 (Inventory ONLY)
+        [RequireRole("Inventory")]
         public ActionResult Receive(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
 
             var po = db.PurchaseOrders
@@ -80,9 +81,10 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
-        // POST: Delivery/Receive
+        // POST: Delivery/Receive (Inventory ONLY — ReceivedBy locked server-side)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Receive(DeliveryReceiveVM vm)
         {
             var po = db.PurchaseOrders
@@ -104,6 +106,8 @@ namespace YkuratSystem.Controllers
 
             vm.PoNumber = po.PoNumber;
             vm.SupplierName = po.Supplier != null ? po.Supplier.Name : "Supplier #" + po.SupplierId;
+            vm.ReceivedBy = AuthSession.FullName(Session);
+            ModelState.Remove("ReceivedBy");
 
             if (vm.Lines == null || !vm.Lines.Any())
             {
@@ -154,7 +158,7 @@ namespace YkuratSystem.Controllers
                         DrNumber = GenerateDrNumber(),
                         PurchaseOrderId = po.Id,
                         DateReceived = DateTime.Now,
-                        ReceivedBy = vm.ReceivedBy.Trim(),
+                        ReceivedBy = vm.ReceivedBy,
                         Remarks = string.IsNullOrWhiteSpace(vm.Remarks) ? null : vm.Remarks.Trim()
                     };
 
@@ -235,12 +239,12 @@ namespace YkuratSystem.Controllers
             }
         }
 
-        // GET: Delivery/ReceiptDetails/5
+        // GET: Delivery/ReceiptDetails/5 (Owner & Inventory can view)
         public ActionResult ReceiptDetails(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
 
             var dr = db.DeliveryReceipts
@@ -257,7 +261,7 @@ namespace YkuratSystem.Controllers
             return View(dr);
         }
 
-        // GET: Delivery/Issuances  (Ready-to-issue Requisitions + Issuance Slips IS/AR)
+        // GET: Delivery/Issuances (Owner, Inventory, Mechanic can view; Mechanic sees own slips only)
         [OverrideActionFilters]
         [RequireRole("Owner", "Inventory", "Mechanic")]
         public ActionResult Issuances()
@@ -302,12 +306,13 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
-        // GET: Delivery/CreateIssuance/5  (Prepare IS/AR for a fully reserved Approved requisition)
+        // GET: Delivery/CreateIssuance/5 (Inventory ONLY)
+        [RequireRole("Inventory")]
         public ActionResult CreateIssuance(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Issuances");
             }
 
             var req = db.Requisitions
@@ -345,9 +350,10 @@ namespace YkuratSystem.Controllers
             return View(vm);
         }
 
-        // POST: Delivery/CreateIssuance
+        // POST: Delivery/CreateIssuance (Inventory ONLY — IssuedBy locked server-side)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult CreateIssuance(IssuanceCreateVM vm)
         {
             var req = db.Requisitions
@@ -362,6 +368,10 @@ namespace YkuratSystem.Controllers
             ViewBag.Requisition = req;
             vm.RequesterName = req.RequesterName;
             vm.Purpose = req.Purpose;
+            vm.IssuedTo = req.RequesterName;
+            vm.IssuedBy = AuthSession.FullName(Session);
+            ModelState.Remove("IssuedTo");
+            ModelState.Remove("IssuedBy");
 
             if (!ModelState.IsValid)
             {
@@ -388,8 +398,8 @@ namespace YkuratSystem.Controllers
                     {
                         IsNumber = GenerateIsNumber(),
                         RequisitionId = req.Id,
-                        IssuedTo = vm.IssuedTo.Trim(),
-                        IssuedBy = vm.IssuedBy.Trim(),
+                        IssuedTo = vm.IssuedTo,
+                        IssuedBy = vm.IssuedBy,
                         DateIssued = DateTime.Now,
                         Status = "Prepared"
                     };
@@ -411,7 +421,7 @@ namespace YkuratSystem.Controllers
                     db.SaveChanges();
                     tx.Commit();
 
-                    TempData["Success"] = slip.IsNumber + " prepared. Have the requester sign/acknowledge receipt to release stock.";
+                    TempData["Success"] = slip.IsNumber + " prepared. Have the requester (" + slip.IssuedTo + ") acknowledge receipt to release stock.";
                     return RedirectToAction("IssuanceDetails", new { id = slip.Id });
                 }
                 catch (Exception ex)
@@ -423,14 +433,14 @@ namespace YkuratSystem.Controllers
             }
         }
 
-        // GET: Delivery/IssuanceDetails/5
+        // GET: Delivery/IssuanceDetails/5 (Owner, Inventory, or assigned Mechanic)
         [OverrideActionFilters]
         [RequireRole("Owner", "Inventory", "Mechanic")]
         public ActionResult IssuanceDetails(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Issuances");
             }
 
             var slip = db.IssuanceSlips
@@ -443,14 +453,22 @@ namespace YkuratSystem.Controllers
                 return HttpNotFound();
             }
 
+            // Prevent one mechanic from viewing another mechanic's Issuance Slip via URL
+            if (AuthSession.IsRole(Session, "Mechanic") &&
+                !string.Equals(slip.IssuedTo, AuthSession.FullName(Session), StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "You can only view your own issuance slips.";
+                return RedirectToAction("Issuances");
+            }
+
             return View(slip);
         }
 
-        // POST: Delivery/Acknowledge/5  (Acknowledgment Receipt sign-off -> deducts stock & closes RF + RepF)
+        // POST: Delivery/Acknowledge/5 (Assigned Mechanic ONLY — deducts stock & closes RF + RepF)
         [HttpPost]
         [ValidateAntiForgeryToken]
         [OverrideActionFilters]
-        [RequireRole("Owner", "Inventory", "Mechanic")]
+        [RequireRole("Mechanic")]
         public ActionResult Acknowledge(int id, string acknowledgedBy)
         {
             var slip = db.IssuanceSlips
@@ -462,19 +480,16 @@ namespace YkuratSystem.Controllers
                 return HttpNotFound();
             }
 
+            var signer = AuthSession.FullName(Session);
+            if (!string.Equals(slip.IssuedTo, signer, StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "Only the assigned requester (" + slip.IssuedTo + ") can acknowledge this Issuance Slip.";
+                return RedirectToAction("Issuances");
+            }
+
             if (slip.Status != "Prepared")
             {
                 TempData["Error"] = "This Issuance Slip has already been acknowledged.";
-                return RedirectToAction("IssuanceDetails", new { id = slip.Id });
-            }
-
-            var signer = AuthSession.IsRole(Session, "Mechanic")
-                ? AuthSession.FullName(Session)
-                : (acknowledgedBy ?? "").Trim();
-
-            if (string.IsNullOrWhiteSpace(signer))
-            {
-                TempData["Error"] = "Please enter the name of the person acknowledging receipt.";
                 return RedirectToAction("IssuanceDetails", new { id = slip.Id });
             }
 

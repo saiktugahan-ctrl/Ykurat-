@@ -15,23 +15,25 @@ namespace YkuratSystem.Controllers
     {
         private YkuratDBEntities1 db = new YkuratDBEntities1();
 
-        // GET: Items
+        // GET: Items (Owner & Inventory can view)
         public ActionResult Index()
         {
             var items = db.Items.OrderBy(i => i.Name).ToList();
             return View(items);
         }
 
-        // GET: Items/Create
+        // GET: Items/Create (Inventory ONLY)
+        [RequireRole("Inventory")]
         public ActionResult Create()
         {
             ViewBag.ItemNames = db.Items.Select(i => i.Name).Distinct().OrderBy(n => n).ToList();
             return View();
         }
 
-        // POST: Items/Create
+        // POST: Items/Create (Inventory ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Create([Bind(Include = "Name,Type,QuantityOnHand,MinimumLevel")] Item item)
         {
             if (ModelState.IsValid)
@@ -41,15 +43,17 @@ namespace YkuratSystem.Controllers
                 db.SaveChanges();
                 return RedirectToAction("Index");
             }
+            ViewBag.ItemNames = db.Items.Select(i => i.Name).Distinct().OrderBy(n => n).ToList();
             return View(item);
         }
 
-        // GET: Items/Edit/5
+        // GET: Items/Edit/5 (Inventory ONLY)
+        [RequireRole("Inventory")]
         public ActionResult Edit(int? id)
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
             Item item = db.Items.Find(id);
             if (item == null)
@@ -59,9 +63,10 @@ namespace YkuratSystem.Controllers
             return View(item);
         }
 
-        // POST: Items/Edit/5
+        // POST: Items/Edit/5 (Inventory ONLY)
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole("Inventory")]
         public ActionResult Edit(int id, string name, string type, int quantityOnHand, int minimumLevel)
         {
             var item = db.Items.Find(id);

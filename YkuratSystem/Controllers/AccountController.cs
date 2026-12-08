@@ -54,9 +54,6 @@ namespace YkuratSystem.Controllers
             Session["FullName"] = user.FullName;
             Session["Role"] = user.Role;
 
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                return Redirect(returnUrl);
-
             return RedirectByRole(user.Role);
         }
 
@@ -151,7 +148,7 @@ namespace YkuratSystem.Controllers
 
             TempData["Success"] = user.FullName + " is now " + (user.IsActive ? "Active" : "Deactivated") + ".";
             return RedirectToAction("Users");
-        }   
+        }
 
         private ActionResult RedirectByRole(string role)
         {

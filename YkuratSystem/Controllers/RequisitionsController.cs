@@ -35,13 +35,23 @@ namespace YkuratSystem.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
+
             Requisition requisition = db.Requisitions.Find(id);
             if (requisition == null)
             {
                 return HttpNotFound();
             }
+
+            // Prevent one mechanic from opening another mechanic's RF via URL
+            if (AuthSession.IsRole(Session, "Mechanic") &&
+                !string.Equals(requisition.RequesterName, AuthSession.FullName(Session), StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = "You can only view your own requisition forms.";
+                return RedirectToAction("Index");
+            }
+
             return View(requisition);
         }
 
@@ -175,7 +185,7 @@ namespace YkuratSystem.Controllers
         [RequireRole("Mechanic")]
         public ActionResult Revise(int? id)
         {
-            if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            if (id == null) return RedirectToAction("Index");
             var req = db.Requisitions.Find(id);
             if (req == null) return HttpNotFound();
 
@@ -258,7 +268,7 @@ namespace YkuratSystem.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
             Requisition requisition = db.Requisitions.Find(id);
             if (requisition == null)
@@ -289,7 +299,7 @@ namespace YkuratSystem.Controllers
         {
             if (id == null)
             {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+                return RedirectToAction("Index");
             }
             Requisition requisition = db.Requisitions.Find(id);
             if (requisition == null)
@@ -306,8 +316,11 @@ namespace YkuratSystem.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             Requisition requisition = db.Requisitions.Find(id);
-            db.Requisitions.Remove(requisition);
-            db.SaveChanges();
+            if (requisition != null)
+            {
+                db.Requisitions.Remove(requisition);
+                db.SaveChanges();
+            }
             return RedirectToAction("Index");
         }
 
